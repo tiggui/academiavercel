@@ -759,3 +759,12 @@ create table if not exists public.payment_transactions (
 -- (Aplicado en Supabase mediante migración module_12_executive_reports)
 -- ============================================================================
 -- Permiso reports.executive asignado a roles 'admin' y 'director'
+
+
+-- ============================================================================
+-- Portal Web Público (Intro) e Inscripción directa de estudiantes
+-- (Aplicado en Supabase mediante migración public_portal_self_enrollment)
+-- ============================================================================
+-- Lectura pública (anon) sobre academic_areas, academic_courses, academic_cycles,
+-- academic_sections (abierta/en_curso), campuses y settings públicos;
+-- y preinscripción automática desde handle_new_student() y StudentPortal.

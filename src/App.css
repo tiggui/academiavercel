@@ -1583,3 +1583,171 @@
     color: #000000 !important;
   }
 }
+
+/* ==========================================================================
+   Portal Web Público (Intro)
+   ========================================================================== */
+
+.public-portal {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.public-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(9, 9, 11, 0.88);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #23232b;
+}
+
+.public-navbar-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.public-brand {
+  display: flex;
+  flex-direction: column;
+}
+
+.public-brand strong {
+  font-size: 1.12rem;
+  color: #fafafa;
+}
+
+.public-nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.public-nav-links a {
+  color: #d4d4d8;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.public-nav-links a:hover {
+  color: #60a5fa;
+}
+
+.public-hero {
+  border-bottom: 1px solid #202028;
+  background: radial-gradient(
+      circle at 20% 20%,
+      rgba(37, 99, 235, 0.2),
+      transparent 55%
+    ),
+    radial-gradient(
+      circle at 80% 10%,
+      rgba(16, 185, 129, 0.12),
+      transparent 45%
+    );
+}
+
+.public-hero-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 3.25rem 1.25rem;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 2rem;
+  align-items: center;
+}
+
+.public-hero-copy h1 {
+  margin: 0 0 0.85rem;
+  font-size: 2.25rem;
+  line-height: 1.18;
+  color: #fafafa;
+}
+
+.public-hero-actions {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1.4rem;
+  flex-wrap: wrap;
+}
+
+.public-hero-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.public-main {
+  max-width: 1180px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 3rem;
+}
+
+.public-section h2 {
+  margin: 0 0 0.3rem;
+  font-size: 1.55rem;
+  color: #fafafa;
+}
+
+.area-filter-pills {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.public-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.public-auth-section {
+  padding-top: 1rem;
+  border-top: 1px solid #23232b;
+}
+
+.public-footer {
+  margin-top: auto;
+  border-top: 1px solid #23232b;
+  padding: 1.25rem;
+  display: flex;
+  justify-content: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: #a1a1aa;
+}
+
+@media (max-width: 960px) {
+  .public-hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .public-cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 620px) {
+  .public-hero-copy h1 {
+    font-size: 1.7rem;
+  }
+
+  .public-cards-grid,
+  .public-hero-stats {
+    grid-template-columns: 1fr;
+  }
+}

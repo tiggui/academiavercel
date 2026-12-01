@@ -99,6 +99,8 @@ export async function registerStudent(formValues) {
     phone: formValues.phone.trim() || null,
     document_id: formValues.documentId.trim() || null,
     program: formValues.program,
+    cycle_id: formValues.cycleId || null,
+    section_id: formValues.sectionId || null,
   };
 
   const { data, error } = await supabase.auth.signUp({

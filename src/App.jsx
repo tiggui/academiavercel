@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { isSupabaseConfigured, supabase } from "./lib/supabaseClient";
 import { fetchCurrentUserContext, signOut } from "./services/authService";
-import LoginForm from "./components/LoginForm";
-import StudentRegistrationForm from "./components/StudentRegistrationForm";
+import PublicPortalLanding from "./components/PublicPortalLanding";
 import StudentPortal from "./components/StudentPortal";
 import AdminLayout from "./components/admin/AdminLayout";
 import DashboardView from "./components/admin/DashboardView";
@@ -27,7 +26,6 @@ import ExecutiveReportsModuleView from "./components/reports/ExecutiveReportsMod
 import "./App.css";
 
 export default function App() {
-  const [authView, setAuthView] = useState("login");
   const [session, setSession] = useState(null);
   const [userContext, setUserContext] = useState(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
@@ -201,32 +199,5 @@ export default function App() {
     );
   }
 
-  return (
-    <main className="page-shell">
-      <div className="auth-container">
-        <div className="auth-tabs" role="tablist" aria-label="Modo de acceso">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={authView === "login"}
-            className={`auth-tab ${authView === "login" ? "is-active" : ""}`}
-            onClick={() => setAuthView("login")}
-          >
-            Iniciar sesión
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={authView === "register"}
-            className={`auth-tab ${authView === "register" ? "is-active" : ""}`}
-            onClick={() => setAuthView("register")}
-          >
-            Registro de estudiante
-          </button>
-        </div>
-
-        {authView === "login" ? <LoginForm /> : <StudentRegistrationForm />}
-      </div>
-    </main>
-  );
+  return <PublicPortalLanding />;
 }

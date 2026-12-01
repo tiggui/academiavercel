@@ -10,6 +10,7 @@ import StudentLmsSection from "./lms/StudentLmsSection";
 import StudentExamsSection from "./exams/StudentExamsSection";
 import StudentPerformanceSection from "./performance/StudentPerformanceSection";
 import StudentPaymentsSection from "./treasury/StudentPaymentsSection";
+import StudentCourseCatalogTab from "./StudentCourseCatalogTab";
 
 export default function StudentPortal({ context, onProfileUpdated }) {
   const { profile } = context;
@@ -99,26 +100,35 @@ export default function StudentPortal({ context, onProfileUpdated }) {
           </header>
 
           <div className="subtabs" style={{ marginBottom: "1rem" }}>
-            <button
-              type="button"
-              className={`subtab-btn ${
-                portalTab === "profile" ? "is-active" : ""
-              }`}
-              onClick={() => setPortalTab("profile")}
-            >
-              Mi perfil y matrículas
-            </button>
-            {profile.role_code === "student" && (
-              <>
-                <button
-                  type="button"
-                  className={`subtab-btn ${
-                    portalTab === "lms" ? "is-active" : ""
-                  }`}
-                  onClick={() => setPortalTab("lms")}
-                >
-                  Aula Virtual (LMS)
-                </button>
+              <button
+                type="button"
+                className={`subtab-btn ${
+                  portalTab === "profile" ? "is-active" : ""
+                }`}
+                onClick={() => setPortalTab("profile")}
+              >
+                Mi perfil y matrículas
+              </button>
+              {profile.role_code === "student" && (
+                <>
+                  <button
+                    type="button"
+                    className={`subtab-btn ${
+                      portalTab === "enroll" ? "is-active" : ""
+                    }`}
+                    onClick={() => setPortalTab("enroll")}
+                  >
+                    Inscribirme en cursos
+                  </button>
+                  <button
+                    type="button"
+                    className={`subtab-btn ${
+                      portalTab === "lms" ? "is-active" : ""
+                    }`}
+                    onClick={() => setPortalTab("lms")}
+                  >
+                    Aula Virtual (LMS)
+                  </button>
                 <button
                   type="button"
                   className={`subtab-btn ${
@@ -234,6 +244,16 @@ export default function StudentPortal({ context, onProfileUpdated }) {
             </>
           )}
         </section>
+
+        {portalTab === "enroll" && profile.role_code === "student" && (
+          <StudentCourseCatalogTab
+            studentId={profile.id}
+            existingEnrollments={studentBundle?.enrollments || []}
+            onEnrolled={() =>
+              fetchStudentFullProfile(profile.id).then(setStudentBundle)
+            }
+          />
+        )}
 
         {portalTab === "lms" && profile.role_code === "student" && (
           <StudentLmsSection studentId={profile.id} />

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import {
   PROGRAM_OPTIONS,
@@ -12,12 +12,18 @@ const INITIAL_FORM = {
   phone: "",
   documentId: "",
   program: PROGRAM_OPTIONS[0],
+  cycleId: "",
+  sectionId: "",
   password: "",
   confirmPassword: "",
   acceptTerms: false,
 };
 
-export default function StudentRegistrationForm() {
+export default function StudentRegistrationForm({
+  courses = [],
+  sections = [],
+  preselection = null,
+}) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [fieldErrors, setFieldErrors] = useState({});
   const [submitError, setSubmitError] = useState("");
@@ -25,11 +31,44 @@ export default function StudentRegistrationForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [registrationResult, setRegistrationResult] = useState(null);
 
+  const courseOptions = useMemo(() => {
+    const names = new Set(PROGRAM_OPTIONS);
+    for (const c of courses) {
+      if (c.name) names.add(c.name);
+    }
+    if (preselection?.program) {
+      names.add(preselection.program);
+    }
+    return Array.from(names);
+  }, [courses, preselection]);
+
+  useEffect(() => {
+    if (!preselection) return;
+    setRegistrationResult(null);
+    setForm((prev) => ({
+      ...prev,
+      program: preselection.program || prev.program,
+      cycleId: preselection.cycleId || prev.cycleId,
+      sectionId: preselection.sectionId || prev.sectionId,
+    }));
+  }, [preselection]);
+
   function handleChange(event) {
     const { name, value, type, checked } = event.target;
     const nextValue = type === "checkbox" ? checked : value;
 
-    setForm((prev) => ({ ...prev, [name]: nextValue }));
+    setForm((prev) => {
+      if (name === "sectionId") {
+        const chosen = sections.find((s) => s.id === value);
+        return {
+          ...prev,
+          sectionId: value,
+          cycleId: chosen?.cycle_id || prev.cycleId,
+        };
+      }
+      return { ...prev, [name]: nextValue };
+    });
+
     if (fieldErrors[name]) {
       setFieldErrors((prev) => ({ ...prev, [name]: "" }));
     }
@@ -73,10 +112,11 @@ export default function StudentRegistrationForm() {
 
   if (registrationResult) {
     const { studentData, needsEmailConfirmation } = registrationResult;
+    const chosenSection = sections.find((s) => s.id === studentData.section_id);
 
     return (
       <section className="card success-card" aria-live="polite">
-        <div className="success-badge">Registro completado</div>
+        <div className="success-badge">Registro e inscripción completados</div>
         <h2>Bienvenido/a, {studentData.full_name}</h2>
         <p className="subtitle">
           {needsEmailConfirmation
@@ -90,9 +130,18 @@ export default function StudentRegistrationForm() {
             <dd>{studentData.email}</dd>
           </div>
           <div>
-            <dt>Programa</dt>
+            <dt>Curso / Programa</dt>
             <dd>{studentData.program}</dd>
           </div>
+          {chosenSection && (
+            <div>
+              <dt>Sección preinscrita</dt>
+              <dd>
+                {chosenSection.name} ({chosenSection.shift} ·{" "}
+                {chosenSection.modality})
+              </dd>
+            </div>
+          )}
           {studentData.phone && (
             <div>
               <dt>Teléfono</dt>
@@ -121,10 +170,10 @@ export default function StudentRegistrationForm() {
   return (
     <section className="card">
       <header className="card-header">
-        <span className="eyebrow">Academia Vercel · Admisiones</span>
+        <span className="eyebrow">Academia Vercel · Inscripción y Registro</span>
         <h1>Registro de Estudiante</h1>
         <p className="subtitle">
-          Crea tu cuenta para acceder a los cursos, materiales y seguimiento académico.
+          Crea tu cuenta e inscríbete directamente en el curso y sección de tu preferencia.
         </p>
       </header>
 
@@ -214,24 +263,43 @@ export default function StudentRegistrationForm() {
           </div>
         </div>
 
-        <div className="field">
-          <label htmlFor="program">Programa de interés *</label>
-          <select
-            id="program"
-            name="program"
-            value={form.program}
-            onChange={handleChange}
-            aria-invalid={Boolean(fieldErrors.program)}
-          >
-            {PROGRAM_OPTIONS.map((program) => (
-              <option key={program} value={program}>
-                {program}
-              </option>
-            ))}
-          </select>
-          {fieldErrors.program && (
-            <span className="field-error">{fieldErrors.program}</span>
-          )}
+        <div className="field-row">
+          <div className="field">
+            <label htmlFor="program">Curso o programa a inscribir *</label>
+            <select
+              id="program"
+              name="program"
+              value={form.program}
+              onChange={handleChange}
+              aria-invalid={Boolean(fieldErrors.program)}
+            >
+              {courseOptions.map((program) => (
+                <option key={program} value={program}>
+                  {program}
+                </option>
+              ))}
+            </select>
+            {fieldErrors.program && (
+              <span className="field-error">{fieldErrors.program}</span>
+            )}
+          </div>
+
+          <div className="field">
+            <label htmlFor="sectionId">Sección / Turno (opcional)</label>
+            <select
+              id="sectionId"
+              name="sectionId"
+              value={form.sectionId}
+              onChange={handleChange}
+            >
+              <option value="">Elegir sección después</option>
+              {sections.map((sec) => (
+                <option key={sec.id} value={sec.id}>
+                  {sec.name} · {sec.shift} ({sec.modality})
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         <div className="field-row">
@@ -305,7 +373,11 @@ export default function StudentRegistrationForm() {
           className="btn-primary"
           disabled={isSubmitting || !isSupabaseConfigured}
         >
-          {isSubmitting ? "Registrando estudiante..." : "Crear cuenta de estudiante"}
+          {isSubmitting
+            ? "Registrando e inscribiendo..."
+            : form.sectionId
+            ? "Crear cuenta e inscribirme en sección"
+            : "Crear cuenta de estudiante"}
         </button>
       </form>
     </section>

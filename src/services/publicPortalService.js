@@ -1,0 +1,138 @@
+import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+
+export async function fetchPublicPortalCatalog() {
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      academyName: "Academia Vercel",
+      supportEmail: "admisiones@academiavercel.edu",
+      allowSelfRegistration: true,
+      areas: [],
+      courses: [],
+      cycles: [],
+      sections: [],
+      campuses: [],
+    };
+  }
+
+  const [areasRes, coursesRes, cyclesRes, sectionsRes, campusesRes, settingsRes] =
+    await Promise.all([
+      supabase
+        .from("academic_areas")
+        .select("id, code, name, description, color_hex")
+        .eq("is_active", true)
+        .order("name", { ascending: true }),
+      supabase
+        .from("academic_courses")
+        .select(
+          "id, area_id, code, name, weekly_hours, credits, description, academic_areas(id, code, name, color_hex)"
+        )
+        .eq("is_active", true)
+        .order("name", { ascending: true }),
+      supabase
+        .from("academic_cycles")
+        .select("id, code, name, cycle_type, start_date, end_date, status, description")
+        .eq("is_active", true)
+        .order("start_date", { ascending: false }),
+      supabase
+        .from("academic_sections")
+        .select(
+          "id, cycle_id, campus_id, code, name, shift, modality, max_capacity, status, notes, academic_cycles(id, code, name), campuses(id, name, city)"
+        )
+        .in("status", ["abierta", "en_curso"])
+        .order("name", { ascending: true }),
+      supabase
+        .from("campuses")
+        .select("id, code, name, city, address, phone, email, manager_name")
+        .eq("is_active", true)
+        .order("name", { ascending: true }),
+      supabase
+        .from("system_settings")
+        .select("key, value")
+        .in("key", [
+          "academy_name",
+          "support_email",
+          "allow_student_self_registration",
+        ]),
+    ]);
+
+  const settingsMap = {};
+  for (const row of settingsRes.data || []) {
+    settingsMap[row.key] = row.value;
+  }
+
+  return {
+    academyName: settingsMap.academy_name || "Academia Vercel",
+    supportEmail: settingsMap.support_email || "admisiones@academiavercel.edu",
+    allowSelfRegistration:
+      settingsMap.allow_student_self_registration !== "false",
+    areas: areasRes.data || [],
+    courses: coursesRes.data || [],
+    cycles: cyclesRes.data || [],
+    sections: sectionsRes.data || [],
+    campuses: campusesRes.data || [],
+  };
+}
+
+/**
+ * Permite a un estudiante ya autenticado preinscribirse directamente en un curso / sección.
+ */
+export async function selfEnrollStudent({
+  studentId,
+  program,
+  section,
+  cycle,
+  notes,
+}) {
+  if (!supabase) {
+    throw new Error("Supabase no está configurado.");
+  }
+
+  // Evitar duplicado en la misma sección y ciclo activo
+  if (section?.id) {
+    const { data: existing, error: checkError } = await supabase
+      .from("student_enrollments")
+      .select("id, enrollment_code")
+      .eq("student_id", studentId)
+      .eq("section_id", section.id)
+      .in("enrollment_status", ["preinscrito", "matriculado", "en_curso"])
+      .maybeSingle();
+
+    if (checkError) {
+      throw new Error(checkError.message);
+    }
+    if (existing) {
+      throw new Error(
+        `Ya tienes una inscripción activa en esta sección (${existing.enrollment_code || "registrada"}).`
+      );
+    }
+  }
+
+  const row = {
+    student_id: studentId,
+    cycle_id: section?.cycle_id || cycle?.id || null,
+    section_id: section?.id || null,
+    campus_id: section?.campus_id || null,
+    program: program.trim(),
+    modality: section?.modality === "virtual" ? "virtual" : "presencial",
+    schedule_shift: section?.shift === "noche" ? "nocturna" : "diurna",
+    enrollment_date: new Date().toISOString().slice(0, 10),
+    enrollment_status: "preinscrito",
+    tuition_status: "pendiente",
+    notes: notes?.trim() || null,
+    last_change_reason: "Inscripción en curso desde el portal estudiantil",
+  };
+
+  const { data, error } = await supabase
+    .from("student_enrollments")
+    .insert(row)
+    .select(
+      "*, academic_cycles(id, code, name), academic_sections(id, code, name, shift)"
+    )
+    .single();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data;
+}
