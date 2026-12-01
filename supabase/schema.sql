@@ -299,3 +299,90 @@ create table if not exists public.teacher_class_sessions (
   updated_at timestamptz not null default now(),
   check (end_time > start_time)
 );
+
+
+-- ============================================================================
+-- Módulo 4: Gestión académica (núcleo)
+-- (Aplicado en Supabase mediante migración module_4_academic_management)
+-- ============================================================================
+
+create table if not exists public.academic_areas (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  name text not null unique,
+  description text,
+  color_hex text not null default '#3b82f6',
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.academic_courses (
+  id uuid primary key default gen_random_uuid(),
+  area_id uuid not null references public.academic_areas (id) on delete restrict,
+  code text not null unique,
+  name text not null,
+  weekly_hours numeric(4,2) not null default 4 check (weekly_hours > 0),
+  credits integer not null default 3 check (credits >= 0),
+  description text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.academic_cycles (
+  id uuid primary key default gen_random_uuid(),
+  academic_period_id uuid references public.academic_periods (id) on delete set null,
+  code text not null unique,
+  name text not null,
+  cycle_type text not null default 'semestral'
+    check (cycle_type in ('anual', 'semestral', 'intensivo', 'verano', 'repaso')),
+  start_date date not null,
+  end_date date not null,
+  status text not null default 'planificado'
+    check (status in ('planificado', 'en_curso', 'finalizado')),
+  description text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (end_date >= start_date)
+);
+
+create table if not exists public.academic_sections (
+  id uuid primary key default gen_random_uuid(),
+  cycle_id uuid not null references public.academic_cycles (id) on delete cascade,
+  campus_id uuid references public.campuses (id) on delete set null,
+  classroom_id uuid references public.classrooms (id) on delete set null,
+  code text not null,
+  name text not null,
+  shift text not null default 'mañana'
+    check (shift in ('mañana', 'tarde', 'noche')),
+  modality text not null default 'presencial'
+    check (modality in ('presencial', 'virtual')),
+  max_capacity integer not null default 35 check (max_capacity > 0),
+  status text not null default 'abierta'
+    check (status in ('abierta', 'en_curso', 'cerrada')),
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (cycle_id, code)
+);
+
+create table if not exists public.class_schedules (
+  id uuid primary key default gen_random_uuid(),
+  section_id uuid not null references public.academic_sections (id) on delete cascade,
+  course_id uuid not null references public.academic_courses (id) on delete restrict,
+  teacher_id uuid references public.teachers (id) on delete set null,
+  classroom_id uuid references public.classrooms (id) on delete set null,
+  day_of_week smallint not null check (day_of_week between 1 and 7),
+  start_time time not null,
+  end_time time not null,
+  modality text not null default 'presencial'
+    check (modality in ('presencial', 'virtual')),
+  meeting_link text,
+  is_active boolean not null default true,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (end_time > start_time)
+);

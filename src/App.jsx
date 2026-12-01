@@ -15,6 +15,7 @@ import SystemSettingsView from "./components/admin/SystemSettingsView";
 import StudentsModuleView from "./components/students/StudentsModuleView";
 import TeachersModuleView from "./components/teachers/TeachersModuleView";
 import TeacherPortal from "./components/teachers/TeacherPortal";
+import AcademicModuleView from "./components/academic/AcademicModuleView";
 import "./App.css";
 
 export default function App() {
@@ -142,6 +143,7 @@ export default function App() {
             <StudentsModuleView currentUserId={userContext.profile.id} />
           )}
           {activeTab === "teachers" && <TeachersModuleView />}
+          {activeTab === "academic" && <AcademicModuleView />}
         </AdminLayout>
       );
     }

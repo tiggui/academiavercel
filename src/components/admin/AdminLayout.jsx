@@ -66,6 +66,18 @@ export const ADMIN_NAV_GROUPS = [
       },
     ],
   },
+  {
+    moduleLabel: "Módulo 4 · Gestión académica",
+    adminOnly: false,
+    items: [
+      {
+        id: "academic",
+        label: "Núcleo académico",
+        description:
+          "Áreas, cursos, ciclos académicos, secciones, turnos, modalidades y programación de clases.",
+      },
+    ],
+  },
 ];
 
 export default function AdminLayout({

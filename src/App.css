@@ -1221,3 +1221,89 @@
 .workload-stats-row strong {
   color: #fafafa;
 }
+
+/* ==========================================================================
+   Módulo 4 · Gestión académica (áreas, tablero semanal de clases)
+   ========================================================================== */
+
+.areas-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.area-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.is-selected-btn {
+  border-color: #3b82f6;
+  color: #93c5fd;
+}
+
+.schedule-board {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(170px, 1fr));
+  gap: 0.75rem;
+  overflow-x: auto;
+  padding-bottom: 0.35rem;
+}
+
+.schedule-day-col {
+  background: #18181d;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  min-height: 220px;
+}
+
+.schedule-day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid #25252d;
+  font-size: 0.9rem;
+}
+
+.schedule-day-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.schedule-card {
+  background: #111115;
+  border: 1px solid #27272a;
+  border-left: 4px solid #3b82f6;
+  border-radius: 10px;
+  padding: 0.65rem;
+  font-size: 0.84rem;
+}
+
+.schedule-time {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #93c5fd;
+  margin-bottom: 0.2rem;
+}
+
+.schedule-empty {
+  margin: 1rem 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: #71717a;
+}
+
+@media (max-width: 900px) {
+  .areas-grid {
+    grid-template-columns: 1fr;
+  }
+}
