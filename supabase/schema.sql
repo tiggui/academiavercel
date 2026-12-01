@@ -1,4 +1,9 @@
--- Esquema inicial para el registro de estudiantes en Academia Vercel
+-- Esquema completo de Academia Vercel (Registro de estudiantes + Módulo 1: Administración general)
+-- Ya aplicado en Supabase mediante migraciones:
+--   1. create_students_table
+--   2. module_1_general_administration
+
+create schema if not exists private;
 
 create table if not exists public.students (
   id uuid primary key references auth.users (id) on delete cascade,
@@ -12,85 +17,121 @@ create table if not exists public.students (
   updated_at timestamptz not null default now()
 );
 
-alter table public.students enable row level security;
+create table if not exists public.roles (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  name text not null,
+  description text,
+  is_system boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 
--- Permisos mínimos en el esquema expuesto: solo lectura y actualización de campos de perfil para autenticados
-revoke all on table public.students from anon, authenticated;
-grant select on table public.students to authenticated;
-grant update (full_name, phone, document_id, program) on table public.students to authenticated;
+create table if not exists public.permissions (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  module text not null,
+  name text not null,
+  description text,
+  created_at timestamptz not null default now()
+);
 
--- El estudiante autenticado puede leer su propio perfil
-drop policy if exists "Students can view own profile" on public.students;
-create policy "Students can view own profile"
-  on public.students
-  for select
-  to authenticated
-  using ((select auth.uid()) = id);
+create table if not exists public.role_permissions (
+  role_id uuid not null references public.roles (id) on delete cascade,
+  permission_id uuid not null references public.permissions (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (role_id, permission_id)
+);
 
--- El estudiante autenticado puede actualizar su propio perfil
-drop policy if exists "Students can update own profile" on public.students;
-create policy "Students can update own profile"
-  on public.students
-  for update
-  to authenticated
-  using ((select auth.uid()) = id)
-  with check ((select auth.uid()) = id);
+create index if not exists role_permissions_permission_id_idx
+  on public.role_permissions (permission_id);
 
--- Actualiza automáticamente updated_at en modificaciones
-create or replace function public.set_updated_at()
-returns trigger
-language plpgsql
-set search_path = ''
-as $$
-begin
-  new.updated_at = now();
-  return new;
-end;
-$$;
+create table if not exists public.campuses (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  name text not null,
+  city text not null,
+  address text not null,
+  phone text,
+  email text,
+  manager_name text,
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
 
-drop trigger if exists trg_students_updated_at on public.students;
-create trigger trg_students_updated_at
-  before update on public.students
-  for each row
-  execute function public.set_updated_at();
+create table if not exists public.classrooms (
+  id uuid primary key default gen_random_uuid(),
+  campus_id uuid not null references public.campuses (id) on delete cascade,
+  code text not null,
+  name text not null,
+  floor text,
+  capacity integer not null check (capacity > 0),
+  room_type text not null default 'presencial'
+    check (room_type in ('presencial', 'laboratorio', 'auditorio', 'virtual')),
+  resources text[] not null default '{}',
+  is_active boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (campus_id, code)
+);
 
--- Crea el registro en public.students automáticamente cuando se registra en Auth.
--- El rol siempre se fija en 'student' del lado del servidor (no desde raw_user_meta_data).
-create or replace function public.handle_new_student()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $$
-begin
-  insert into public.students (
-    id,
-    full_name,
-    email,
-    phone,
-    document_id,
-    program,
-    role
-  )
-  values (
-    new.id,
-    coalesce(new.raw_user_meta_data ->> 'full_name', ''),
-    new.email,
-    nullif(new.raw_user_meta_data ->> 'phone', ''),
-    nullif(new.raw_user_meta_data ->> 'document_id', ''),
-    coalesce(nullif(new.raw_user_meta_data ->> 'program', ''), 'Desarrollo Web Full Stack'),
-    'student'
-  )
-  on conflict (id) do nothing;
+create index if not exists classrooms_campus_id_idx
+  on public.classrooms (campus_id);
 
-  return new;
-end;
-$$;
+create table if not exists public.academic_periods (
+  id uuid primary key default gen_random_uuid(),
+  code text not null unique,
+  name text not null,
+  start_date date not null,
+  end_date date not null,
+  enrollment_start date,
+  enrollment_end date,
+  status text not null default 'planned'
+    check (status in ('planned', 'active', 'closed')),
+  is_current boolean not null default false,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (end_date >= start_date)
+);
 
-revoke all on function public.handle_new_student() from public, anon, authenticated;
+create unique index if not exists academic_periods_single_current_idx
+  on public.academic_periods (is_current)
+  where is_current = true;
 
-drop trigger if exists on_auth_user_created_student on auth.users;
-create trigger on_auth_user_created_student
-  after insert on auth.users
-  for each row
-  execute function public.handle_new_student();
+create table if not exists public.system_settings (
+  key text primary key,
+  category text not null default 'general'
+    check (category in ('general', 'academico', 'admisiones', 'notificaciones')),
+  label text not null,
+  value text not null default '',
+  value_type text not null default 'text'
+    check (value_type in ('text', 'number', 'boolean', 'email')),
+  description text,
+  updated_by uuid references auth.users (id) on delete set null,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists system_settings_updated_by_idx
+  on public.system_settings (updated_by);
+
+create table if not exists public.user_profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  full_name text not null default '',
+  email text not null unique,
+  phone text,
+  document_id text,
+  program text,
+  role_code text not null default 'student' references public.roles (code) on update cascade,
+  campus_id uuid references public.campuses (id) on delete set null,
+  status text not null default 'active'
+    check (status in ('active', 'inactive', 'suspended')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists user_profiles_role_code_idx
+  on public.user_profiles (role_code);
+create index if not exists user_profiles_campus_id_idx
+  on public.user_profiles (campus_id);
