@@ -12,6 +12,9 @@ import AcademicPeriodsView from "./components/admin/AcademicPeriodsView";
 import CampusesView from "./components/admin/CampusesView";
 import ClassroomsView from "./components/admin/ClassroomsView";
 import SystemSettingsView from "./components/admin/SystemSettingsView";
+import StudentsModuleView from "./components/students/StudentsModuleView";
+import TeachersModuleView from "./components/teachers/TeachersModuleView";
+import TeacherPortal from "./components/teachers/TeacherPortal";
 import "./App.css";
 
 export default function App() {
@@ -20,7 +23,7 @@ export default function App() {
   const [userContext, setUserContext] = useState(null);
   const [loadingAuth, setLoadingAuth] = useState(true);
   const [contextError, setContextError] = useState("");
-  const [adminTab, setAdminTab] = useState("dashboard");
+  const [activeTab, setActiveTab] = useState("dashboard");
 
   const loadUserContext = useCallback(async (userId) => {
     if (!userId) {
@@ -34,6 +37,9 @@ export default function App() {
     try {
       const ctx = await fetchCurrentUserContext(userId);
       setUserContext(ctx);
+      if (ctx && !ctx.isAdmin && ctx.isStudentManager) {
+        setActiveTab("students");
+      }
     } catch (err) {
       setContextError(err.message);
     } finally {
@@ -106,26 +112,42 @@ export default function App() {
       );
     }
 
-    if (userContext.isAdmin) {
+    if (userContext.isAdmin || userContext.isStudentManager) {
       return (
         <AdminLayout
-          activeTab={adminTab}
-          onSelectTab={setAdminTab}
+          activeTab={activeTab}
+          onSelectTab={setActiveTab}
           context={userContext}
         >
-          {adminTab === "dashboard" && (
-            <DashboardView onNavigate={setAdminTab} />
+          {userContext.isAdmin && activeTab === "dashboard" && (
+            <DashboardView onNavigate={setActiveTab} />
           )}
-          {adminTab === "users" && <UsersManagement />}
-          {adminTab === "roles" && <RolesPermissionsView />}
-          {adminTab === "periods" && <AcademicPeriodsView />}
-          {adminTab === "campuses" && <CampusesView />}
-          {adminTab === "classrooms" && <ClassroomsView />}
-          {adminTab === "settings" && (
+          {userContext.isAdmin && activeTab === "users" && (
+            <UsersManagement />
+          )}
+          {userContext.isAdmin && activeTab === "roles" && (
+            <RolesPermissionsView />
+          )}
+          {userContext.isAdmin && activeTab === "periods" && (
+            <AcademicPeriodsView />
+          )}
+          {userContext.isAdmin && activeTab === "campuses" && <CampusesView />}
+          {userContext.isAdmin && activeTab === "classrooms" && (
+            <ClassroomsView />
+          )}
+          {userContext.isAdmin && activeTab === "settings" && (
             <SystemSettingsView currentUserId={userContext.profile.id} />
           )}
+          {activeTab === "students" && (
+            <StudentsModuleView currentUserId={userContext.profile.id} />
+          )}
+          {activeTab === "teachers" && <TeachersModuleView />}
         </AdminLayout>
       );
+    }
+
+    if (userContext.profile.role_code === "teacher") {
+      return <TeacherPortal context={userContext} />;
     }
 
     return (

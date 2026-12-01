@@ -135,3 +135,167 @@ create index if not exists user_profiles_role_code_idx
   on public.user_profiles (role_code);
 create index if not exists user_profiles_campus_id_idx
   on public.user_profiles (campus_id);
+
+
+-- ============================================================================
+-- Módulo 2: Gestión de estudiantes
+-- (Aplicado en Supabase mediante migración module_2_student_management)
+-- ============================================================================
+
+-- Columnas añadidas a public.students:
+--   student_code, document_type, birth_date, gender, address, city,
+--   emergency_contact_name, emergency_contact_phone, campus_id,
+--   status ('activo' | 'retirado' | 'egresado'), admission_date,
+--   status_notes, status_updated_at
+
+create table if not exists public.student_guardians (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students (id) on delete cascade,
+  full_name text not null,
+  relationship text not null,
+  document_type text not null default 'CC',
+  document_id text,
+  phone text not null,
+  email text,
+  address text,
+  occupation text,
+  is_primary boolean not null default true,
+  is_financial_responsible boolean not null default true,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.student_academic_records (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students (id) on delete cascade,
+  academic_period_id uuid references public.academic_periods (id) on delete set null,
+  period_label text not null,
+  subject_code text,
+  subject_name text not null,
+  credits integer not null default 3 check (credits >= 0),
+  final_grade numeric(4,2),
+  attendance_percent numeric(5,2),
+  result_status text not null default 'en_curso'
+    check (result_status in ('en_curso', 'aprobado', 'reprobado', 'homologado', 'retirado')),
+  observations text,
+  recorded_at timestamptz not null default now(),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.student_enrollments (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students (id) on delete cascade,
+  academic_period_id uuid references public.academic_periods (id) on delete set null,
+  campus_id uuid references public.campuses (id) on delete set null,
+  program text not null,
+  modality text not null default 'presencial'
+    check (modality in ('presencial', 'virtual', 'hibrida')),
+  schedule_shift text not null default 'diurna'
+    check (schedule_shift in ('diurna', 'nocturna', 'fin_de_semana')),
+  enrollment_date date not null default current_date,
+  enrollment_status text not null default 'matriculado'
+    check (enrollment_status in ('preinscrito', 'matriculado', 'en_curso', 'completado', 'retirado', 'anulado')),
+  tuition_status text not null default 'pendiente'
+    check (tuition_status in ('pendiente', 'pagado', 'becado', 'en_mora')),
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.student_status_history (
+  id uuid primary key default gen_random_uuid(),
+  student_id uuid not null references public.students (id) on delete cascade,
+  previous_status text,
+  new_status text not null check (new_status in ('activo', 'retirado', 'egresado')),
+  reason text,
+  changed_by uuid references auth.users (id) on delete set null,
+  changed_at timestamptz not null default now()
+);
+
+
+-- ============================================================================
+-- Módulo 3: Gestión de docentes
+-- (Aplicado en Supabase mediante migración module_3_teacher_management)
+-- ============================================================================
+
+create table if not exists public.teachers (
+  id uuid primary key references auth.users (id) on delete cascade,
+  teacher_code text unique,
+  full_name text not null,
+  email text not null unique,
+  document_type text not null default 'CC',
+  document_id text,
+  phone text,
+  specialty text not null default 'General',
+  academic_degree text,
+  subjects text[] not null default '{}',
+  contract_type text not null default 'tiempo_completo'
+    check (contract_type in ('tiempo_completo', 'medio_tiempo', 'hora_catedra')),
+  max_weekly_hours numeric(5,2) not null default 20 check (max_weekly_hours > 0),
+  campus_id uuid references public.campuses (id) on delete set null,
+  hire_date date not null default current_date,
+  status text not null default 'activo'
+    check (status in ('activo', 'licencia', 'inactivo')),
+  bio text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.teacher_courses (
+  id uuid primary key default gen_random_uuid(),
+  teacher_id uuid not null references public.teachers (id) on delete cascade,
+  academic_period_id uuid references public.academic_periods (id) on delete set null,
+  campus_id uuid references public.campuses (id) on delete set null,
+  course_code text not null,
+  course_name text not null,
+  subject_area text,
+  group_code text not null default 'G1',
+  weekly_hours numeric(4,2) not null default 4 check (weekly_hours > 0),
+  modality text not null default 'presencial'
+    check (modality in ('presencial', 'virtual', 'hibrida')),
+  course_status text not null default 'activo'
+    check (course_status in ('programado', 'activo', 'finalizado', 'cancelado')),
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.teacher_schedules (
+  id uuid primary key default gen_random_uuid(),
+  teacher_id uuid not null references public.teachers (id) on delete cascade,
+  teacher_course_id uuid not null references public.teacher_courses (id) on delete cascade,
+  classroom_id uuid references public.classrooms (id) on delete set null,
+  day_of_week smallint not null check (day_of_week between 1 and 7),
+  start_time time not null,
+  end_time time not null,
+  is_active boolean not null default true,
+  notes text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (end_time > start_time)
+);
+
+create table if not exists public.teacher_class_sessions (
+  id uuid primary key default gen_random_uuid(),
+  teacher_id uuid not null references public.teachers (id) on delete cascade,
+  teacher_course_id uuid references public.teacher_courses (id) on delete set null,
+  classroom_id uuid references public.classrooms (id) on delete set null,
+  session_date date not null default current_date,
+  start_time time not null,
+  end_time time not null,
+  duration_hours numeric(5,2) generated always as (
+    round((extract(epoch from (end_time - start_time)) / 3600.0)::numeric, 2)
+  ) stored,
+  topic text not null,
+  attendance_count integer check (attendance_count is null or attendance_count >= 0),
+  delivery_mode text not null default 'presencial'
+    check (delivery_mode in ('presencial', 'virtual', 'hibrida')),
+  session_status text not null default 'dictada'
+    check (session_status in ('dictada', 'reprogramada', 'cancelada')),
+  observations text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (end_time > start_time)
+);

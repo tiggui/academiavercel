@@ -1049,3 +1049,175 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Módulo 2 · Gestión de estudiantes y vista ampliada de portal
+   ========================================================================== */
+
+.admin-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.admin-nav-group + .admin-nav-group {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #23232b;
+}
+
+.admin-nav-heading {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #71717a;
+  font-weight: 700;
+  padding: 0 0.6rem 0.25rem;
+}
+
+.student-detail-banner {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.detail-banner-left {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.detail-identity h2 {
+  margin: 0.35rem 0 0.2rem;
+  font-size: 1.4rem;
+  color: #fafafa;
+}
+
+.subtabs {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #27272a;
+  padding-bottom: 0.65rem;
+}
+
+.subtab-btn {
+  background: #18181d;
+  border: 1px solid #2a2a33;
+  color: #d4d4d8;
+  padding: 0.55rem 0.95rem;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.subtab-btn:hover {
+  border-color: #3f3f4c;
+  color: #ffffff;
+}
+
+.subtab-btn.is-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.modal-card-lg {
+  max-width: 680px;
+}
+
+.modal-section-divider {
+  border-top: 1px solid #27272a;
+  padding-top: 0.85rem;
+  margin-top: 0.25rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #93c5fd;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.portal-wide {
+  width: 100%;
+  max-width: 920px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.portal-card-wide {
+  max-width: 100%;
+}
+
+.portal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.portal-grid h3 {
+  margin: 0 0 0.85rem;
+  font-size: 1.05rem;
+  color: #fafafa;
+}
+
+.portal-span-2 {
+  grid-column: span 2;
+}
+
+@media (max-width: 780px) {
+  .portal-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .portal-span-2 {
+    grid-column: span 1;
+  }
+}
+
+/* ==========================================================================
+   Módulo 3 · Carga horaria docente
+   ========================================================================== */
+
+.workload-meter-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.workload-bar-track {
+  width: 100%;
+  height: 10px;
+  background: #1d1d24;
+  border: 1px solid #2b2b36;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.workload-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+
+.workload-bar-fill.is-over {
+  background: linear-gradient(90deg, #ef4444, #f97316);
+}
+
+.workload-stats-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  font-size: 0.86rem;
+  color: #a1a1aa;
+}
+
+.workload-stats-row strong {
+  color: #fafafa;
+}
