@@ -89,6 +89,10 @@ export async function fetchCurrentUserContext(userId) {
     isStudentManager:
       ["admin", "director", "coordinator"].includes(profile.role_code) &&
       profile.status === "active",
+    isTreasuryManager:
+      ["admin", "director", "coordinator", "treasury"].includes(
+        profile.role_code
+      ) && profile.status === "active",
   };
 }
 

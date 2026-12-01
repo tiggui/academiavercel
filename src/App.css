@@ -1307,3 +1307,279 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ==========================================================================
+   Módulo 6 · Controles en línea de asistencia y tardanzas
+   ========================================================================== */
+
+.inline-select,
+.inline-text {
+  width: 100%;
+  padding: 0.45rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid #2e2e36;
+  background: #18181d;
+  color: #fafafa;
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.inline-tardy-inputs {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.inline-tardy-inputs input {
+  width: 100%;
+  min-width: 72px;
+  padding: 0.42rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid #2e2e36;
+  background: #18181d;
+  color: #fafafa;
+  font-size: 0.84rem;
+}
+
+/* ==========================================================================
+   Módulo 7 · Aula virtual (LMS)
+   ========================================================================== */
+
+.btn-link-btn {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.video-embed-box {
+  position: relative;
+  width: 100%;
+  padding-bottom: 56.25%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #000000;
+}
+
+.video-embed-box iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.questions-builder {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 12px;
+  background: #18181d;
+  border: 1px solid #27272a;
+}
+
+.question-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  padding: 0.85rem;
+  border-radius: 10px;
+  background: #111115;
+  border: 1px solid #25252d;
+}
+
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.option-input-row {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.86rem;
+  color: #e4e4e7;
+}
+
+.option-input-row input[type="radio"] {
+  width: auto;
+  accent-color: #2563eb;
+}
+
+@media (max-width: 600px) {
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   Módulo 9 · Banco de preguntas, simulacros y temporizador
+   ========================================================================== */
+
+.bank-option-pill {
+  padding: 0.5rem 0.7rem;
+  border-radius: 8px;
+  background: #111115;
+  border: 1px solid #26262f;
+  font-size: 0.86rem;
+  color: #d4d4d8;
+}
+
+.bank-option-pill.is-correct {
+  border-color: rgba(34, 197, 94, 0.55);
+  background: rgba(34, 197, 94, 0.12);
+  color: #bbf7d0;
+}
+
+.bank-option-pill.is-selected-opt {
+  border-color: #3b82f6;
+  background: rgba(37, 99, 235, 0.16);
+  color: #ffffff;
+}
+
+.bank-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.exam-runner-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #27272a;
+  flex-wrap: wrap;
+}
+
+.exam-timer {
+  padding: 0.65rem 1rem;
+  border-radius: 12px;
+  background: #18181d;
+  border: 1px solid #2e2e38;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.exam-timer span {
+  font-size: 0.74rem;
+  color: #a1a1aa;
+}
+
+.exam-timer strong {
+  font-size: 1.35rem;
+  color: #93c5fd;
+  font-variant-numeric: tabular-nums;
+}
+
+.exam-timer.is-urgent {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.12);
+}
+
+.exam-timer.is-urgent strong {
+  color: #fca5a5;
+}
+
+/* ==========================================================================
+   Módulo 10 · Calificaciones, evolución y rendimiento
+   ========================================================================== */
+
+.subject-bar-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 10px;
+  background: #18181d;
+  border: 1px solid #24242c;
+}
+
+.subject-bar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+}
+
+.evolution-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 360px;
+  overflow-y: auto;
+}
+
+.evolution-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.65rem 0.85rem;
+  border-radius: 10px;
+  background: #18181d;
+  border: 1px solid #24242c;
+}
+
+.evolution-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.86rem;
+}
+
+.evolution-bar-wrap {
+  min-width: 150px;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.85rem;
+}
+
+.overdue-tag {
+  color: #fca5a5;
+  font-weight: 600;
+}
+
+.kpi-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 1024px) {
+  .kpi-grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .kpi-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media print {
+  .admin-sidebar,
+  .subtabs,
+  .toolbar,
+  .row-actions {
+    display: none !important;
+  }
+
+  .admin-shell {
+    grid-template-columns: 1fr !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+}

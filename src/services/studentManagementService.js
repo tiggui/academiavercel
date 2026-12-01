@@ -103,7 +103,9 @@ export async function fetchStudentFullProfile(studentId) {
       unwrap(
         client
           .from("student_enrollments")
-          .select("*, academic_periods(id, code, name), campuses(id, code, name)")
+          .select(
+            "*, academic_periods(id, code, name), academic_cycles(id, code, name), academic_sections(id, code, name, shift), campuses(id, code, name)"
+          )
           .eq("student_id", studentId)
           .order("enrollment_date", { ascending: false })
       ),

@@ -5,9 +5,15 @@ import {
   STUDENT_STATUS_OPTIONS,
   fetchStudentFullProfile,
 } from "../services/studentManagementService";
+import { fetchStudentOwnAttendance } from "../services/attendanceService";
+import StudentLmsSection from "./lms/StudentLmsSection";
+import StudentExamsSection from "./exams/StudentExamsSection";
+import StudentPerformanceSection from "./performance/StudentPerformanceSection";
+import StudentPaymentsSection from "./treasury/StudentPaymentsSection";
 
 export default function StudentPortal({ context, onProfileUpdated }) {
   const { profile } = context;
+  const [portalTab, setPortalTab] = useState("profile");
   const [form, setForm] = useState({
     fullName: profile.full_name || "",
     phone: profile.phone || "",
@@ -15,6 +21,7 @@ export default function StudentPortal({ context, onProfileUpdated }) {
     program: profile.program || PROGRAM_OPTIONS[0],
   });
   const [studentBundle, setStudentBundle] = useState(null);
+  const [attendanceRecords, setAttendanceRecords] = useState([]);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -23,6 +30,9 @@ export default function StudentPortal({ context, onProfileUpdated }) {
     if (profile.role_code !== "student") return;
     fetchStudentFullProfile(profile.id)
       .then(setStudentBundle)
+      .catch(() => {});
+    fetchStudentOwnAttendance(profile.id)
+      .then(setAttendanceRecords)
       .catch(() => {});
   }, [profile.id, profile.role_code]);
 
@@ -88,88 +98,160 @@ export default function StudentPortal({ context, onProfileUpdated }) {
             </div>
           </header>
 
-          <div className="alert alert-info">
-            Tu cuenta tiene rol{" "}
-            <strong>{profile.roles?.name || profile.role_code}</strong>. Los
-            módulos de administración están restringidos a dirección,
-            administración o coordinación.
-            <details className="sql-hint">
-              <summary>¿Eres el administrador inicial?</summary>
-              <p>
-                Para habilitar este usuario como administrador en Supabase,
-                ejecuta en el SQL Editor:
-              </p>
-              <code>
-                {`update public.user_profiles set role_code = 'admin' where email = '${profile.email}';`}
-              </code>
-            </details>
+          <div className="subtabs" style={{ marginBottom: "1rem" }}>
+            <button
+              type="button"
+              className={`subtab-btn ${
+                portalTab === "profile" ? "is-active" : ""
+              }`}
+              onClick={() => setPortalTab("profile")}
+            >
+              Mi perfil y matrículas
+            </button>
+            {profile.role_code === "student" && (
+              <>
+                <button
+                  type="button"
+                  className={`subtab-btn ${
+                    portalTab === "lms" ? "is-active" : ""
+                  }`}
+                  onClick={() => setPortalTab("lms")}
+                >
+                  Aula Virtual (LMS)
+                </button>
+                <button
+                  type="button"
+                  className={`subtab-btn ${
+                    portalTab === "exams" ? "is-active" : ""
+                  }`}
+                  onClick={() => setPortalTab("exams")}
+                >
+                  Simulacros y Ranking
+                </button>
+                <button
+                  type="button"
+                  className={`subtab-btn ${
+                    portalTab === "performance" ? "is-active" : ""
+                  }`}
+                  onClick={() => setPortalTab("performance")}
+                >
+                  Mi rendimiento
+                </button>
+                <button
+                  type="button"
+                  className={`subtab-btn ${
+                    portalTab === "payments" ? "is-active" : ""
+                  }`}
+                  onClick={() => setPortalTab("payments")}
+                >
+                  Pagos y deudas
+                </button>
+              </>
+            )}
           </div>
 
-          {message && <div className="alert alert-success">{message}</div>}
-          {error && <div className="alert alert-error">{error}</div>}
-
-          <form className="registration-form" onSubmit={handleSave}>
-            <div className="field">
-              <label htmlFor="portalName">Nombre completo</label>
-              <input
-                id="portalName"
-                type="text"
-                value={form.fullName}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, fullName: e.target.value }))
-                }
-              />
-            </div>
-
-            <div className="field-row">
-              <div className="field">
-                <label htmlFor="portalPhone">Teléfono</label>
-                <input
-                  id="portalPhone"
-                  type="text"
-                  value={form.phone}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, phone: e.target.value }))
-                  }
-                />
+          {portalTab === "profile" && (
+            <>
+              <div className="alert alert-info">
+                Tu cuenta tiene rol{" "}
+                <strong>{profile.roles?.name || profile.role_code}</strong>. Los
+                módulos de administración están restringidos a dirección,
+                administración o coordinación.
+                <details className="sql-hint">
+                  <summary>¿Eres el administrador inicial?</summary>
+                  <p>
+                    Para habilitar este usuario como administrador en Supabase,
+                    ejecuta en el SQL Editor:
+                  </p>
+                  <code>
+                    {`update public.user_profiles set role_code = 'admin' where email = '${profile.email}';`}
+                  </code>
+                </details>
               </div>
-              <div className="field">
-                <label htmlFor="portalDoc">Documento</label>
-                <input
-                  id="portalDoc"
-                  type="text"
-                  value={form.documentId}
-                  onChange={(e) =>
-                    setForm((p) => ({ ...p, documentId: e.target.value }))
-                  }
-                />
-              </div>
-            </div>
 
-            <div className="field">
-              <label htmlFor="portalProgram">Programa</label>
-              <select
-                id="portalProgram"
-                value={form.program}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, program: e.target.value }))
-                }
-              >
-                {PROGRAM_OPTIONS.map((item) => (
-                  <option key={item} value={item}>
-                    {item}
-                  </option>
-                ))}
-              </select>
-            </div>
+              {message && <div className="alert alert-success">{message}</div>}
+              {error && <div className="alert alert-error">{error}</div>}
 
-            <button type="submit" className="btn-primary" disabled={saving}>
-              {saving ? "Guardando..." : "Guardar cambios"}
-            </button>
-          </form>
+              <form className="registration-form" onSubmit={handleSave}>
+                <div className="field">
+                  <label htmlFor="portalName">Nombre completo</label>
+                  <input
+                    id="portalName"
+                    type="text"
+                    value={form.fullName}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, fullName: e.target.value }))
+                    }
+                  />
+                </div>
+
+                <div className="field-row">
+                  <div className="field">
+                    <label htmlFor="portalPhone">Teléfono</label>
+                    <input
+                      id="portalPhone"
+                      type="text"
+                      value={form.phone}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, phone: e.target.value }))
+                      }
+                    />
+                  </div>
+                  <div className="field">
+                    <label htmlFor="portalDoc">Documento</label>
+                    <input
+                      id="portalDoc"
+                      type="text"
+                      value={form.documentId}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, documentId: e.target.value }))
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label htmlFor="portalProgram">Programa</label>
+                  <select
+                    id="portalProgram"
+                    value={form.program}
+                    onChange={(e) =>
+                      setForm((p) => ({ ...p, program: e.target.value }))
+                    }
+                  >
+                    {PROGRAM_OPTIONS.map((item) => (
+                      <option key={item} value={item}>
+                        {item}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <button type="submit" className="btn-primary" disabled={saving}>
+                  {saving ? "Guardando..." : "Guardar cambios"}
+                </button>
+              </form>
+            </>
+          )}
         </section>
 
-        {studentBundle && (
+        {portalTab === "lms" && profile.role_code === "student" && (
+          <StudentLmsSection studentId={profile.id} />
+        )}
+
+        {portalTab === "exams" && profile.role_code === "student" && (
+          <StudentExamsSection studentId={profile.id} />
+        )}
+
+        {portalTab === "performance" && profile.role_code === "student" && (
+          <StudentPerformanceSection studentId={profile.id} />
+        )}
+
+        {portalTab === "payments" && profile.role_code === "student" && (
+          <StudentPaymentsSection studentId={profile.id} />
+        )}
+
+        {portalTab === "profile" && studentBundle && (
           <div className="portal-grid">
             <section className="panel">
               <h3>Apoderados registrados</h3>
@@ -196,10 +278,15 @@ export default function StudentPortal({ context, onProfileUpdated }) {
                 {studentBundle.enrollments.map((enr) => (
                   <div key={enr.id} className="breakdown-row">
                     <div>
-                      <strong>{enr.program}</strong>
+                      <strong>
+                        {enr.enrollment_code ? `${enr.enrollment_code} · ` : ""}
+                        {enr.program}
+                      </strong>
                       <div className="cell-sub">
-                        {enr.academic_periods?.code || "Sin periodo"} ·{" "}
-                        {enr.enrollment_status}
+                        {enr.academic_cycles?.name ||
+                          enr.academic_periods?.code ||
+                          "Sin periodo"}{" "}
+                        · {enr.modality} · {enr.enrollment_status}
                       </div>
                     </div>
                     <span className="pill">{enr.tuition_status}</span>
@@ -240,6 +327,49 @@ export default function StudentPortal({ context, onProfileUpdated }) {
                       <tr>
                         <td colSpan={4} className="empty-cell">
                           Aún no tienes registros académicos cargados.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+
+            <section className="panel portal-span-2">
+              <h3>Mi registro de asistencia y tardanzas</h3>
+              <div className="table-wrap">
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Fecha</th>
+                      <th>Curso / Sección</th>
+                      <th>Estado</th>
+                      <th>Tardanza / Justificación</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {attendanceRecords.map((att) => (
+                      <tr key={att.id}>
+                        <td>{att.attendance_sessions?.session_date || "—"}</td>
+                        <td>
+                          {att.attendance_sessions?.academic_courses?.name ||
+                            "Clase"}{" "}
+                          · {att.attendance_sessions?.academic_sections?.name || ""}
+                        </td>
+                        <td>
+                          <span className="pill">{att.status}</span>
+                        </td>
+                        <td>
+                          {att.status === "tardanza"
+                            ? `${att.late_minutes} min`
+                            : att.justification_reason || "—"}
+                        </td>
+                      </tr>
+                    ))}
+                    {attendanceRecords.length === 0 && (
+                      <tr>
+                        <td colSpan={4} className="empty-cell">
+                          Aún no tienes registros de asistencia.
                         </td>
                       </tr>
                     )}

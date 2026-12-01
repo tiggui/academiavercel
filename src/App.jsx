@@ -16,6 +16,14 @@ import StudentsModuleView from "./components/students/StudentsModuleView";
 import TeachersModuleView from "./components/teachers/TeachersModuleView";
 import TeacherPortal from "./components/teachers/TeacherPortal";
 import AcademicModuleView from "./components/academic/AcademicModuleView";
+import EnrollmentsModuleView from "./components/enrollments/EnrollmentsModuleView";
+import AttendanceModuleView from "./components/attendance/AttendanceModuleView";
+import LmsModuleView from "./components/lms/LmsModuleView";
+import VirtualClassesModuleView from "./components/virtual/VirtualClassesModuleView";
+import ExamsModuleView from "./components/exams/ExamsModuleView";
+import PerformanceModuleView from "./components/performance/PerformanceModuleView";
+import TreasuryModuleView from "./components/treasury/TreasuryModuleView";
+import ExecutiveReportsModuleView from "./components/reports/ExecutiveReportsModuleView";
 import "./App.css";
 
 export default function App() {
@@ -38,8 +46,12 @@ export default function App() {
     try {
       const ctx = await fetchCurrentUserContext(userId);
       setUserContext(ctx);
-      if (ctx && !ctx.isAdmin && ctx.isStudentManager) {
-        setActiveTab("students");
+      if (ctx && !ctx.isAdmin) {
+        if (ctx.isTreasuryManager && !ctx.isStudentManager) {
+          setActiveTab("treasury");
+        } else if (ctx.isStudentManager) {
+          setActiveTab("students");
+        }
       }
     } catch (err) {
       setContextError(err.message);
@@ -113,7 +125,11 @@ export default function App() {
       );
     }
 
-    if (userContext.isAdmin || userContext.isStudentManager) {
+    if (
+      userContext.isAdmin ||
+      userContext.isStudentManager ||
+      userContext.isTreasuryManager
+    ) {
       return (
         <AdminLayout
           activeTab={activeTab}
@@ -144,6 +160,31 @@ export default function App() {
           )}
           {activeTab === "teachers" && <TeachersModuleView />}
           {activeTab === "academic" && <AcademicModuleView />}
+          {activeTab === "enrollments" && <EnrollmentsModuleView />}
+          {activeTab === "attendance" && (
+            <AttendanceModuleView currentUserId={userContext.profile.id} />
+          )}
+          {activeTab === "lms" && (
+            <LmsModuleView currentUserId={userContext.profile.id} />
+          )}
+          {activeTab === "virtual" && (
+            <VirtualClassesModuleView
+              currentUserId={userContext.profile.id}
+              currentUserRole={userContext.profile.role_code}
+            />
+          )}
+          {activeTab === "exams" && (
+            <ExamsModuleView currentUserId={userContext.profile.id} />
+          )}
+          {activeTab === "performance" && (
+            <PerformanceModuleView currentUserId={userContext.profile.id} />
+          )}
+          {activeTab === "treasury" && (
+            <TreasuryModuleView currentUserId={userContext.profile.id} />
+          )}
+          {userContext.isAdmin && activeTab === "reports" && (
+            <ExecutiveReportsModuleView />
+          )}
         </AdminLayout>
       );
     }

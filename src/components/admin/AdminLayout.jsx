@@ -78,6 +78,103 @@ export const ADMIN_NAV_GROUPS = [
       },
     ],
   },
+  {
+    moduleLabel: "Módulo 5 · Matrículas",
+    adminOnly: false,
+    items: [
+      {
+        id: "enrollments",
+        label: "Matrículas e historial",
+        description:
+          "Inscripción en ciclos, modalidad, asignación de sección, código MAT e historial de cambios.",
+      },
+    ],
+  },
+  {
+    moduleLabel: "Módulo 6 · Horarios y asistencia",
+    adminOnly: false,
+    items: [
+      {
+        id: "attendance",
+        label: "Horarios, aulas y asistencia",
+        description:
+          "Programación de clases, asignación de aulas, asistencia, tardanzas, justificaciones y reportes.",
+      },
+    ],
+  },
+  {
+    moduleLabel: "Módulo 7 · Aula virtual (LMS)",
+    adminOnly: false,
+    items: [
+      {
+        id: "lms",
+        label: "Aula virtual y evaluaciones",
+        description:
+          "Publicación de PDFs, presentaciones, videos, tareas, cuestionarios, exámenes, entregas y calificaciones.",
+      },
+    ],
+  },
+  {
+    moduleLabel: "Módulo 8 · Clases virtuales",
+    adminOnly: false,
+    items: [
+      {
+        id: "virtual",
+        label: "Sesiones Meet y Zoom",
+        description:
+          "Creación y programación de videoconferencias, enlaces, materiales por sesión e historial.",
+      },
+    ],
+  },
+  {
+    moduleLabel: "Módulo 9 · Banco de preguntas y exámenes",
+    adminOnly: false,
+    items: [
+      {
+        id: "exams",
+        label: "Simulacros y banco",
+        description:
+          "Banco de preguntas por asignatura/tema/dificultad, simulacros cronometrados, historial y ranking.",
+      },
+    ],
+  },
+  {
+    moduleLabel: "Módulo 10 · Calificaciones y rendimiento",
+    adminOnly: false,
+    items: [
+      {
+        id: "performance",
+        label: "Notas y analítica",
+        description:
+          "Notas de prácticas y exámenes, promedios, ranking por sección, evolución y temas débiles.",
+      },
+    ],
+  },
+  {
+    moduleLabel: "Módulo 11 · Caja y pagos",
+    adminOnly: false,
+    treasuryAccess: true,
+    items: [
+      {
+        id: "treasury",
+        label: "Caja, cobros y becas",
+        description:
+          "Matrículas, pensiones, pagos parciales, deudas, descuentos/becas, operaciones e ingresos.",
+      },
+    ],
+  },
+  {
+    moduleLabel: "Módulo 12 · Reportes y estadísticas",
+    adminOnly: true,
+    items: [
+      {
+        id: "reports",
+        label: "Reportes de dirección",
+        description:
+          "Matriculados, docentes, ingresos por periodo, deudas, asistencia, simulacros y comparación entre ciclos.",
+      },
+    ],
+  },
 ];
 
 export default function AdminLayout({
@@ -86,11 +183,15 @@ export default function AdminLayout({
   context,
   children,
 }) {
-  const { profile, isAdmin } = context;
+  const { profile, isAdmin, isStudentManager, isTreasuryManager } = context;
 
-  const visibleGroups = ADMIN_NAV_GROUPS.filter(
-    (group) => !group.adminOnly || isAdmin
-  );
+  const visibleGroups = ADMIN_NAV_GROUPS.filter((group) => {
+    if (group.adminOnly) return isAdmin;
+    if (group.treasuryAccess && isTreasuryManager && !isStudentManager) {
+      return true;
+    }
+    return isStudentManager;
+  });
   const allVisibleItems = visibleGroups.flatMap((g) => g.items);
   const activeGroup =
     visibleGroups.find((g) => g.items.some((i) => i.id === activeTab)) ||
