@@ -17,7 +17,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /**
  * Valida los campos del formulario de registro de estudiante.
  */
-export function validateStudentRegistration(values) {
+export function validateStudentRegistration(values, options = {}) {
   const errors = {};
   const fullName = values.fullName.trim();
   const email = values.email.trim();
@@ -40,8 +40,8 @@ export function validateStudentRegistration(values) {
     errors.documentId = "El documento debe tener al menos 5 caracteres.";
   }
 
-  if (!values.program) {
-    errors.program = "Selecciona un programa de interés.";
+  if (options.requireCycle && !values.cycleId && !values.virtualCourseId) {
+    errors.cycleId = "Selecciona el ciclo al que te preinscribes.";
   }
 
   if (values.password.length < 6) {
@@ -98,11 +98,15 @@ export async function registerStudent(formValues) {
   }
 
   const normalizedEmail = formValues.email.trim().toLowerCase();
+  const resolvedProgram =
+    formValues.cycleName?.trim() ||
+    formValues.program?.trim() ||
+    PROGRAM_OPTIONS[0];
   const metadata = {
     full_name: formValues.fullName.trim(),
     phone: formValues.phone.trim() || null,
     document_id: formValues.documentId.trim() || null,
-    program: formValues.program,
+    program: resolvedProgram,
     cycle_id: formValues.cycleId || null,
     section_id: formValues.sectionId || null,
     virtual_course_id: formValues.virtualCourseId || null,

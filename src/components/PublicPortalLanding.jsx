@@ -8,6 +8,8 @@ import { getVideoEmbedUrl } from "../services/virtualCoursesService";
 import CycleScheduleBoard from "./schedules/CycleScheduleBoard";
 import LoginForm from "./LoginForm";
 import StudentRegistrationForm from "./StudentRegistrationForm";
+import LandingIcon, { BrandMark } from "./public/LandingIcons";
+import "./public/publicPortal.css";
 
 export default function PublicPortalLanding() {
   const [catalog, setCatalog] = useState({
@@ -25,6 +27,7 @@ export default function PublicPortalLanding() {
     virtualPreviews: [],
   });
   const [loading, setLoading] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Filtros de cursos virtuales
   const [virtualSearch, setVirtualSearch] = useState("");
@@ -44,7 +47,7 @@ export default function PublicPortalLanding() {
   const [certSearched, setCertSearched] = useState(false);
   const [verifyingCert, setVerifyingCert] = useState(false);
 
-  // Registro / Login
+  // Registro / Login al principio del portal
   const [authTab, setAuthTab] = useState("register");
   const [preselection, setPreselection] = useState(null);
   const authSectionRef = useRef(null);
@@ -94,11 +97,12 @@ export default function PublicPortalLanding() {
     });
   }, [catalog.sections, shiftFilter, modalityFilter]);
 
-  function jumpToEnroll(selection = null, targetTab = "register") {
+  function jumpToAuth(selection = null, targetTab = "register") {
     if (selection) {
       setPreselection(selection);
     }
     setAuthTab(targetTab);
+    setMobileMenuOpen(false);
     authSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   }
 
@@ -120,149 +124,278 @@ export default function PublicPortalLanding() {
   }
 
   return (
-    <div className="public-portal">
-      <header className="public-navbar">
-        <div className="public-navbar-inner">
-          <div className="public-brand">
-            <span className="eyebrow" style={{ marginBottom: 0 }}>
-              Portal Académico
+    <div className="lp-page">
+      <header className="lp-nav">
+        <div className="lp-container lp-nav-inner">
+          <a href="#acceso" className="lp-brand">
+            <span className="lp-brand-icon">
+              <BrandMark size={20} />
             </span>
-            <strong>{catalog.academyName}</strong>
-          </div>
+            <div className="lp-brand-text">
+              <span>Portal Académico</span>
+              <strong>{catalog.academyName}</strong>
+            </div>
+          </a>
 
-          <nav className="public-nav-links" aria-label="Navegación pública">
+          <nav className="lp-nav-links" aria-label="Navegación principal">
             <a href="#cursos-virtuales">Cursos virtuales</a>
             <a href="#cursos">Cursos</a>
-            <a href="#secciones">Secciones</a>
+            <a href="#secciones">Ciclos y horarios</a>
             <a href="#verificar-certificado">Certificados</a>
             <a href="#sedes">Sedes</a>
+          </nav>
+
+          <div className="lp-nav-actions">
             <button
               type="button"
               className="btn-secondary btn-xs"
-              onClick={() => jumpToEnroll(null, "login")}
+              onClick={() => jumpToAuth(null, "login")}
             >
               Iniciar sesión
             </button>
             <button
               type="button"
               className="btn-primary btn-xs"
-              onClick={() => jumpToEnroll(null, "register")}
+              onClick={() => jumpToAuth(null, "register")}
             >
-              Inscribirme
+              Registrarme
             </button>
-          </nav>
+            <button
+              type="button"
+              className="lp-mobile-toggle"
+              aria-label="Abrir menú"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+            >
+              <LandingIcon name={mobileMenuOpen ? "close" : "menu"} size={20} />
+            </button>
+          </div>
+        </div>
+
+        <div className={`lp-mobile-drawer ${mobileMenuOpen ? "is-open" : ""}`}>
+          <a href="#cursos-virtuales" onClick={() => setMobileMenuOpen(false)}>
+            Cursos virtuales
+          </a>
+          <a href="#cursos" onClick={() => setMobileMenuOpen(false)}>
+            Cursos académicos
+          </a>
+          <a href="#secciones" onClick={() => setMobileMenuOpen(false)}>
+            Ciclos y horarios
+          </a>
+          <a
+            href="#verificar-certificado"
+            onClick={() => setMobileMenuOpen(false)}
+          >
+            Verificar certificado
+          </a>
+          <a href="#sedes" onClick={() => setMobileMenuOpen(false)}>
+            Sedes
+          </a>
+          <button
+            type="button"
+            className="btn-secondary btn-xs"
+            onClick={() => jumpToAuth(null, "login")}
+          >
+            Iniciar sesión
+          </button>
         </div>
       </header>
 
-      <section className="public-hero">
-        <div className="public-hero-inner">
-          <div className="public-hero-copy">
-            <span className="eyebrow">
-              Admisiones abiertas · Modalidad presencial y virtual
+      {/* BLOQUE PRINCIPAL: Presentación + Registro / Inicio de Sesión al principio */}
+      <section id="acceso" ref={authSectionRef} className="lp-hero">
+        <div className="lp-container lp-hero-grid">
+          <div className="lp-hero-left">
+            <span className="lp-badge-pill">
+              <LandingIcon name="sparkles" size={14} />
+              Admisiones abiertas · Presencial y Virtual
             </span>
-            <h1>
-              Prepárate e inscríbete en los cursos de {catalog.academyName}
+
+            <h1 className="lp-hero-title">
+              Prepárate, elige tu ciclo y estudia en{" "}
+              <span>{catalog.academyName}</span>
             </h1>
-            <p className="subtitle" style={{ fontSize: "1.02rem" }}>
-              Explora nuestros cursos virtuales certificados y ciclos
-              académicos presenciales, elige tu turno preferido y accede al
-              aula virtual, clases por Meet/Zoom y simulacros con ranking.
+
+            <p className="lp-hero-lead">
+              Regístrate en segundos, elige tu ciclo y turno con horario
+              publicado, explora cursos virtuales certificados y accede desde un
+              solo campus a clases Meet/Zoom, simulacros y calificaciones.
             </p>
-            <div className="chips-wrap" style={{ marginBottom: "1rem" }}>
-              <span className="chip">Aula virtual 24/7</span>
-              <span className="chip">Clases Meet y Zoom</span>
-              <span className="chip">Simulacros con ranking</span>
-              <span className="chip">Certificados verificables</span>
+
+            <ul className="lp-feature-list">
+              <li>
+                <LandingIcon
+                  name="calendar"
+                  size={17}
+                  className="lp-feature-icon"
+                />
+                <span>Preinscripción directa por ciclo y horario</span>
+              </li>
+              <li>
+                <LandingIcon
+                  name="monitor"
+                  size={17}
+                  className="lp-feature-icon"
+                />
+                <span>Cursos virtuales con video, PDF y evaluaciones</span>
+              </li>
+              <li>
+                <LandingIcon
+                  name="video"
+                  size={17}
+                  className="lp-feature-icon"
+                />
+                <span>Clases en vivo integradas por Meet y Zoom</span>
+              </li>
+              <li>
+                <LandingIcon
+                  name="award"
+                  size={17}
+                  className="lp-feature-icon"
+                />
+                <span>Certificados digitales verificables en línea</span>
+              </li>
+            </ul>
+
+            <div className="lp-hero-kpis">
+              <article className="lp-kpi">
+                <span>Ciclos vigentes</span>
+                <strong>{catalog.cycles.length}</strong>
+              </article>
+              <article className="lp-kpi">
+                <span>Cursos virtuales</span>
+                <strong>{(catalog.virtualCourses || []).length}</strong>
+              </article>
+              <article className="lp-kpi">
+                <span>Asignaturas</span>
+                <strong>{catalog.courses.length}</strong>
+              </article>
+              <article className="lp-kpi">
+                <span>Secciones</span>
+                <strong>{catalog.sections.length}</strong>
+              </article>
             </div>
-            <div className="public-hero-actions">
+
+            <div className="lp-hero-ctas">
               <a href="#cursos-virtuales" className="btn-primary btn-link-btn">
                 Explorar cursos virtuales
               </a>
-              <a href="#cursos" className="btn-secondary btn-link-btn">
-                Ver catálogo académico
+              <a href="#secciones" className="btn-secondary btn-link-btn">
+                Ver ciclos y horarios
               </a>
-              <button
-                type="button"
-                className="btn-secondary btn-compact"
-                onClick={() => jumpToEnroll(null, "login")}
-              >
-                Ya soy estudiante · Ingresar
-              </button>
             </div>
-          </div>
 
-          <div className="public-hero-visual">
-            <div className="public-hero-artwork">
+            <div className="lp-hero-artwork-frame">
               <img
                 src="/images/courses/hero-campus.svg"
                 alt="Campus digital Academia Vercel"
               />
             </div>
-            <div className="public-hero-stats">
-              <article className="kpi-card">
-                <span className="kpi-label">Cursos virtuales</span>
-                <strong className="kpi-value">
-                  {(catalog.virtualCourses || []).length}
-                </strong>
-                <span className="kpi-meta">Con aula y certificado</span>
-              </article>
-              <article className="kpi-card">
-                <span className="kpi-label">Cursos académicos</span>
-                <strong className="kpi-value">{catalog.courses.length}</strong>
-                <span className="kpi-meta">
-                  En {catalog.areas.length} áreas curriculares
+          </div>
+
+          <div className="lp-auth-box">
+            {preselection?.label && authTab === "register" && (
+              <div className="lp-preselection-banner">
+                <span>
+                  <strong>{preselection.label}</strong>
                 </span>
-              </article>
-              <article className="kpi-card">
-                <span className="kpi-label">Secciones abiertas</span>
-                <strong className="kpi-value">{catalog.sections.length}</strong>
-                <span className="kpi-meta">Con horario publicado</span>
-              </article>
-              <article className="kpi-card">
-                <span className="kpi-label">Sedes activas</span>
-                <strong className="kpi-value">{catalog.campuses.length}</strong>
-                <span className="kpi-meta">Presencial y virtual</span>
-              </article>
+                <button
+                  type="button"
+                  className="btn-secondary btn-xs"
+                  onClick={() => setPreselection(null)}
+                >
+                  Limpiar
+                </button>
+              </div>
+            )}
+
+            <div className="auth-tabs" role="tablist" aria-label="Modo de acceso">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authTab === "register"}
+                className={`auth-tab ${
+                  authTab === "register" ? "is-active" : ""
+                }`}
+                onClick={() => setAuthTab("register")}
+              >
+                Registro de estudiante
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={authTab === "login"}
+                className={`auth-tab ${authTab === "login" ? "is-active" : ""}`}
+                onClick={() => setAuthTab("login")}
+              >
+                Iniciar sesión
+              </button>
+            </div>
+
+            {authTab === "login" ? (
+              <LoginForm />
+            ) : catalog.allowSelfRegistration ? (
+              <StudentRegistrationForm
+                cycles={catalog.cycles}
+                sections={catalog.sections}
+                schedules={catalog.schedules || []}
+                virtualCourses={catalog.virtualCourses || []}
+                preselection={preselection}
+              />
+            ) : (
+              <div className="card">
+                <h2>Autorregistro deshabilitado</h2>
+                <p className="subtitle">
+                  La administración ha deshabilitado temporalmente el registro
+                  público. Comunícate con {catalog.supportEmail}.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="lp-steps-band">
+        <div className="lp-container lp-steps-grid">
+          <div className="lp-step-card">
+            <span className="lp-step-num">1</span>
+            <div>
+              <strong>Elige tu ciclo</strong>
+              <span>Revisa fechas, turnos y horarios semanales disponibles.</span>
+            </div>
+          </div>
+          <div className="lp-step-card">
+            <span className="lp-step-num">2</span>
+            <div>
+              <strong>Crea tu cuenta arriba</strong>
+              <span>Confirma tu correo electrónico y entra a tu campus.</span>
+            </div>
+          </div>
+          <div className="lp-step-card">
+            <span className="lp-step-num">3</span>
+            <div>
+              <strong>Estudia en línea</strong>
+              <span>Materiales PDF, videos, clases en vivo y simulacros.</span>
+            </div>
+          </div>
+          <div className="lp-step-card">
+            <span className="lp-step-num">4</span>
+            <div>
+              <strong>Obtén tu certificado</strong>
+              <span>Descarga tu diploma con código único de validación.</span>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="public-steps-band">
-        <div className="public-steps-grid">
-          <div className="public-step-item">
-            <span className="pill">Paso 1</span>
-            <strong>Explora el catálogo</strong>
-            <span>Compara cursos virtuales, ciclos, horarios y sedes.</span>
-          </div>
-          <div className="public-step-item">
-            <span className="pill">Paso 2</span>
-            <strong>Regístrate en línea</strong>
-            <span>Crea tu cuenta y deja preseleccionado tu curso ideal.</span>
-          </div>
-          <div className="public-step-item">
-            <span className="pill">Paso 3</span>
-            <strong>Estudia en el campus</strong>
-            <span>Accede a videos, PDFs, tareas, clases en vivo y notas.</span>
-          </div>
-          <div className="public-step-item">
-            <span className="pill">Paso 4</span>
-            <strong>Obtén tu certificado</strong>
-            <span>Completa tu avance y descarga tu diploma verificable.</span>
-          </div>
-        </div>
-      </section>
-
-      <main className="public-main">
+      <main className="lp-container lp-main">
         {(catalog.virtualCourses || []).length > 0 && (
-          <section id="cursos-virtuales" className="public-section">
-            <div className="panel-header">
+          <section id="cursos-virtuales">
+            <div className="lp-section-head">
               <div>
                 <span className="eyebrow">Catálogo virtual · E-learning</span>
                 <h2>Cursos virtuales certificados</h2>
                 <p className="subtitle">
-                  Estudia a tu ritmo con videos, guías PDF, tareas, evaluaciones
-                  autocalificadas y certificado digital.
+                  Aprende a tu ritmo con unidades modulares, videos, PDFs,
+                  evaluaciones autocalificadas y certificado digital.
                 </p>
               </div>
             </div>
@@ -307,7 +440,7 @@ export default function PublicPortalLanding() {
               </div>
             </div>
 
-            <div className="public-cards-grid">
+            <div className="lp-grid-3">
               {filteredVirtualCourses.map((vc) => {
                 const vcUnits = (catalog.virtualUnits || []).filter(
                   (u) => u.course_id === vc.id
@@ -317,7 +450,10 @@ export default function PublicPortalLanding() {
                 );
 
                 return (
-                  <article key={vc.id} className="entity-card course-visual-card">
+                  <article
+                    key={vc.id}
+                    className="lp-course-card course-visual-card"
+                  >
                     <div className="course-cover-wrap">
                       <img
                         src={getCourseImage(vc)}
@@ -350,7 +486,7 @@ export default function PublicPortalLanding() {
                         : ""}
                       {hasPreview ? " · Incluye clase gratuita" : ""}
                     </small>
-                    <div className="row-actions" style={{ marginTop: "0.75rem" }}>
+                    <div className="lp-card-actions">
                       <button
                         type="button"
                         className="btn-secondary btn-xs"
@@ -363,7 +499,7 @@ export default function PublicPortalLanding() {
                         className="btn-primary btn-xs"
                         disabled={!catalog.allowSelfRegistration}
                         onClick={() =>
-                          jumpToEnroll(
+                          jumpToAuth(
                             {
                               virtualCourseId: vc.id,
                               program: vc.title,
@@ -388,14 +524,118 @@ export default function PublicPortalLanding() {
           </section>
         )}
 
-        <section id="cursos" className="public-section">
-          <div className="panel-header">
+        <section id="secciones">
+          <div className="lp-section-head">
             <div>
-              <span className="eyebrow">Catálogo académico</span>
-              <h2>Cursos disponibles para inscripción</h2>
+              <span className="eyebrow">Ciclos, turnos y horarios</span>
+              <h2>Ciclos y secciones abiertas</h2>
               <p className="subtitle">
-                Selecciona el curso que te interesa e inicia tu inscripción con
-                un clic.
+                Consulta el horario semanal de cada sección antes de elegir tu
+                ciclo en el registro superior.
+              </p>
+            </div>
+          </div>
+
+          <div className="toolbar">
+            <div className="toolbar-filters">
+              <select
+                value={shiftFilter}
+                onChange={(e) => setShiftFilter(e.target.value)}
+              >
+                <option value="all">Todos los turnos</option>
+                <option value="mañana">Turno mañana</option>
+                <option value="tarde">Turno tarde</option>
+                <option value="noche">Turno noche</option>
+              </select>
+              <select
+                value={modalityFilter}
+                onChange={(e) => setModalityFilter(e.target.value)}
+              >
+                <option value="all">Todas las modalidades</option>
+                <option value="presencial">Presencial</option>
+                <option value="virtual">Virtual</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="lp-grid-3">
+            {filteredSections.map((sec) => {
+              const secSchedules = (catalog.schedules || []).filter(
+                (item) => item.section_id === sec.id
+              );
+              return (
+                <article key={sec.id} className="lp-course-card">
+                  <div className="title-with-badge">
+                    <span className="pill">Turno {sec.shift}</span>
+                    <span
+                      className={`badge ${
+                        sec.modality === "virtual"
+                          ? "badge-planned"
+                          : "badge-current"
+                      }`}
+                    >
+                      {sec.modality}
+                    </span>
+                  </div>
+                  <div>
+                    <h4>{sec.name}</h4>
+                    <p className="subtitle">
+                      {sec.academic_cycles?.name || "Ciclo vigente"} ·{" "}
+                      {sec.campuses?.name || "Modalidad virtual"} · Aforo{" "}
+                      {sec.max_capacity} cupos
+                    </p>
+                  </div>
+                  {sec.notes && <p className="subtitle">{sec.notes}</p>}
+
+                  <div className="section-schedule-box">
+                    <span className="section-schedule-title">
+                      Horario semanal del ciclo
+                    </span>
+                    <CycleScheduleBoard
+                      compact
+                      schedules={secSchedules}
+                      emptyMessage="Horario por confirmar."
+                    />
+                  </div>
+
+                  <div className="lp-card-actions">
+                    <button
+                      type="button"
+                      className="btn-primary btn-xs"
+                      disabled={!catalog.allowSelfRegistration}
+                      onClick={() =>
+                        jumpToAuth(
+                          {
+                            cycleId: sec.cycle_id,
+                            sectionId: sec.id,
+                            label: `Ciclo y sección seleccionados: ${sec.academic_cycles?.name || "Ciclo"} · ${sec.name} (${sec.shift})`,
+                          },
+                          "register"
+                        )
+                      }
+                    >
+                      Preinscribirme en esta sección
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+            {filteredSections.length === 0 && (
+              <p className="subtitle">
+                No hay secciones disponibles con los filtros actuales.
+              </p>
+            )}
+          </div>
+        </section>
+
+        <section id="cursos">
+          <div className="lp-section-head">
+            <div>
+              <span className="eyebrow">Plan de estudios</span>
+              <h2>Asignaturas del ciclo académico</h2>
+              <p className="subtitle">
+                Explora los cursos por área curricular que integran nuestros
+                ciclos de preparación.
               </p>
             </div>
           </div>
@@ -404,7 +644,7 @@ export default function PublicPortalLanding() {
             <div className="toolbar-filters">
               <input
                 type="search"
-                placeholder="Buscar curso (Álgebra, Física, Química...)"
+                placeholder="Buscar asignatura (Álgebra, Física, Química...)"
                 value={courseSearch}
                 onChange={(e) => setCourseSearch(e.target.value)}
               />
@@ -436,14 +676,14 @@ export default function PublicPortalLanding() {
 
           {loading ? (
             <div className="panel panel-state">
-              Cargando catálogo de cursos...
+              Cargando catálogo de asignaturas...
             </div>
           ) : (
-            <div className="public-cards-grid">
+            <div className="lp-grid-3">
               {filteredCourses.map((course) => (
                 <article
                   key={course.id}
-                  className="entity-card course-visual-card"
+                  className="lp-course-card course-visual-card"
                 >
                   <div className="course-cover-wrap">
                     <img
@@ -456,174 +696,60 @@ export default function PublicPortalLanding() {
                       {course.weekly_hours} h/sem
                     </span>
                   </div>
-                  <div className="entity-card-top">
-                    <div>
-                      <div className="title-with-badge">
-                        <span
-                          className="area-dot"
-                          style={{
-                            backgroundColor:
-                              course.academic_areas?.color_hex || "#3b82f6",
-                          }}
-                        />
-                        <span className="pill">
-                          {course.academic_areas?.name || "Curso"}
-                        </span>
-                        <span className="chip">{course.code}</span>
-                      </div>
-                      <h4>{course.name}</h4>
-                      <p className="subtitle">
-                        {course.description ||
-                          "Curso integral con material PDF, videos y evaluaciones."}
-                      </p>
-                    </div>
+                  <div className="title-with-badge">
+                    <span
+                      className="area-dot"
+                      style={{
+                        backgroundColor:
+                          course.academic_areas?.color_hex || "#3b82f6",
+                      }}
+                    />
+                    <span className="pill">
+                      {course.academic_areas?.name || "Área"}
+                    </span>
+                    <span className="chip">{course.code}</span>
                   </div>
-                  <div className="row-actions">
+                  <h4>{course.name}</h4>
+                  <p className="subtitle">
+                    {course.description ||
+                      "Curso integral con material PDF, videos y evaluaciones."}
+                  </p>
+                  <div className="lp-card-actions">
                     <button
                       type="button"
-                      className="btn-primary btn-xs"
+                      className="btn-secondary btn-xs"
                       disabled={!catalog.allowSelfRegistration}
                       onClick={() =>
-                        jumpToEnroll(
+                        jumpToAuth(
                           {
-                            program: course.name,
                             cycleId: catalog.cycles[0]?.id || "",
                             sectionId: catalog.sections[0]?.id || "",
-                            label: `Curso seleccionado: ${course.name}`,
+                            label: `Preinscripción sugerida para estudiar ${course.name}`,
                           },
                           "register"
                         )
                       }
                     >
-                      Inscribirme en {course.name}
+                      Preinscribirme al ciclo
                     </button>
                   </div>
                 </article>
               ))}
               {filteredCourses.length === 0 && (
                 <p className="subtitle">
-                  No se encontraron cursos con ese filtro.
+                  No se encontraron asignaturas con ese filtro.
                 </p>
               )}
             </div>
           )}
         </section>
 
-        <section id="secciones" className="public-section">
-          <div className="panel-header">
-            <div>
-              <span className="eyebrow">Turnos y modalidades</span>
-              <h2>Ciclos y secciones abiertas</h2>
-              <p className="subtitle">
-                Elige turno mañana, tarde o noche en modalidad presencial o
-                virtual.
-              </p>
-            </div>
-          </div>
-
-          <div className="toolbar">
-            <div className="toolbar-filters">
-              <select
-                value={shiftFilter}
-                onChange={(e) => setShiftFilter(e.target.value)}
-              >
-                <option value="all">Todos los turnos</option>
-                <option value="mañana">Turno mañana</option>
-                <option value="tarde">Turno tarde</option>
-                <option value="noche">Turno noche</option>
-              </select>
-              <select
-                value={modalityFilter}
-                onChange={(e) => setModalityFilter(e.target.value)}
-              >
-                <option value="all">Todas las modalidades</option>
-                <option value="presencial">Presencial</option>
-                <option value="virtual">Virtual</option>
-              </select>
-            </div>
-          </div>
-
-          <div className="public-cards-grid">
-            {filteredSections.map((sec) => {
-              const secSchedules = (catalog.schedules || []).filter(
-                (item) => item.section_id === sec.id
-              );
-              return (
-                <article key={sec.id} className="entity-card">
-                  <div className="entity-card-top">
-                    <div>
-                      <div className="title-with-badge">
-                        <span className="pill">Turno {sec.shift}</span>
-                        <span
-                          className={`badge ${
-                            sec.modality === "virtual"
-                              ? "badge-planned"
-                              : "badge-current"
-                          }`}
-                        >
-                          {sec.modality}
-                        </span>
-                      </div>
-                      <h4>{sec.name}</h4>
-                      <p className="subtitle">
-                        {sec.academic_cycles?.name || "Ciclo vigente"} ·{" "}
-                        {sec.campuses?.name || "Modalidad virtual"} · Aforo{" "}
-                        {sec.max_capacity} cupos
-                      </p>
-                    </div>
-                  </div>
-                  {sec.notes && <p className="subtitle">{sec.notes}</p>}
-
-                  <div className="section-schedule-box">
-                    <span className="section-schedule-title">
-                      Horario semanal del ciclo
-                    </span>
-                    <CycleScheduleBoard
-                      compact
-                      schedules={secSchedules}
-                      emptyMessage="Horario por confirmar."
-                    />
-                  </div>
-
-                  <div className="row-actions">
-                    <button
-                      type="button"
-                      className="btn-secondary btn-xs"
-                      disabled={!catalog.allowSelfRegistration}
-                      onClick={() =>
-                        jumpToEnroll(
-                          {
-                            program:
-                              catalog.courses[0]?.name ||
-                              "Desarrollo Web Full Stack",
-                            cycleId: sec.cycle_id,
-                            sectionId: sec.id,
-                            label: `Sección seleccionada: ${sec.name} (${sec.shift} · ${sec.modality})`,
-                          },
-                          "register"
-                        )
-                      }
-                    >
-                      Preinscribirme en esta sección
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-            {filteredSections.length === 0 && (
-              <p className="subtitle">
-                No hay secciones disponibles con los filtros actuales.
-              </p>
-            )}
-          </div>
-        </section>
-
-        <section id="verificar-certificado" className="public-section">
-          <div className="panel">
-            <div className="panel-header">
+        <section id="verificar-certificado">
+          <div className="lp-cert-panel">
+            <div className="lp-section-head" style={{ marginBottom: "0.9rem" }}>
               <div>
                 <span className="eyebrow">Transparencia académica</span>
-                <h3>Verificador público de certificados</h3>
+                <h2>Verificador público de certificados</h2>
                 <p className="subtitle">
                   Valida la autenticidad de un certificado emitido ingresando su
                   código (`CERT-...`) o hash de verificación.
@@ -685,21 +811,23 @@ export default function PublicPortalLanding() {
           </div>
         </section>
 
-        <section id="sedes" className="public-section">
-          <div className="panel-header">
+        <section id="sedes">
+          <div className="lp-section-head">
             <div>
               <span className="eyebrow">Infraestructura</span>
               <h2>Nuestras sedes</h2>
             </div>
           </div>
-          <div className="cards-grid">
+          <div className="lp-grid-2">
             {catalog.campuses.map((campus) => (
-              <article key={campus.id} className="entity-card">
-                <code>{campus.code}</code>
-                <h4>
-                  {campus.name} · {campus.city}
-                </h4>
-                <p className="subtitle">{campus.address}</p>
+              <article key={campus.id} className="lp-course-card">
+                <div>
+                  <code>{campus.code}</code>
+                  <h4 style={{ marginTop: "0.45rem" }}>
+                    {campus.name} · {campus.city}
+                  </h4>
+                  <p className="subtitle">{campus.address}</p>
+                </div>
                 <div className="cell-sub">
                   {campus.phone ? `Tel: ${campus.phone}` : ""}{" "}
                   {campus.email ? `· ${campus.email}` : ""}
@@ -708,105 +836,10 @@ export default function PublicPortalLanding() {
             ))}
           </div>
         </section>
-
-        <section
-          id="acceso"
-          ref={authSectionRef}
-          className="public-section public-auth-section"
-        >
-          <div className="public-auth-grid">
-            <aside className="panel public-auth-aside">
-              <span className="eyebrow">Ecosistema {catalog.academyName}</span>
-              <h2>Tu portal académico y campus virtual en un solo lugar</h2>
-              <p className="subtitle">
-                Al crear tu cuenta o iniciar sesión obtienes acceso inmediato
-                según tu rol en la institución.
-              </p>
-
-              <ul className="plain-list public-benefits-list">
-                <li>
-                  <strong>Cursos virtuales E-learning</strong>
-                  <span>Videos, PDFs, tareas, progreso y certificados</span>
-                </li>
-                <li>
-                  <strong>Clases en vivo y asistencia</strong>
-                  <span>Enlaces Meet/Zoom y control de tardanzas</span>
-                </li>
-                <li>
-                  <strong>Banco de preguntas y simulacros</strong>
-                  <span>Evaluaciones cronometradas con ranking</span>
-                </li>
-                <li>
-                  <strong>Estado de pagos y boletas</strong>
-                  <span>Control transparente de pensiones y descuentos</span>
-                </li>
-              </ul>
-
-              <div className="public-support-box">
-                <span className="subtitle">¿Necesitas ayuda para matricularte?</span>
-                <strong>{catalog.supportEmail}</strong>
-              </div>
-            </aside>
-
-            <div className="auth-container" style={{ maxWidth: "100%" }}>
-              {preselection?.label && authTab === "register" && (
-                <div className="alert alert-info">
-                  <strong>{preselection.label}</strong> — Completa tus datos
-                  para finalizar tu registro y preinscripción.
-                </div>
-              )}
-
-              <div className="auth-tabs" role="tablist" aria-label="Modo de acceso">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authTab === "register"}
-                  className={`auth-tab ${
-                    authTab === "register" ? "is-active" : ""
-                  }`}
-                  onClick={() => setAuthTab("register")}
-                >
-                  Registro e inscripción
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={authTab === "login"}
-                  className={`auth-tab ${
-                    authTab === "login" ? "is-active" : ""
-                  }`}
-                  onClick={() => setAuthTab("login")}
-                >
-                  Iniciar sesión
-                </button>
-              </div>
-
-              {authTab === "login" ? (
-                <LoginForm />
-              ) : catalog.allowSelfRegistration ? (
-                <StudentRegistrationForm
-                  courses={catalog.courses}
-                  sections={catalog.sections}
-                  schedules={catalog.schedules || []}
-                  virtualCourses={catalog.virtualCourses || []}
-                  preselection={preselection}
-                />
-              ) : (
-                <div className="card">
-                  <h2>Autorregistro deshabilitado</h2>
-                  <p className="subtitle">
-                    La administración ha deshabilitado temporalmente el registro
-                    público. Comunícate con {catalog.supportEmail}.
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
-        </section>
       </main>
 
-      <footer className="public-footer">
-        <div className="public-footer-inner">
+      <footer className="lp-footer">
+        <div className="lp-container lp-footer-inner">
           <div>
             <strong>{catalog.academyName}</strong>
             <div className="subtitle">
@@ -814,11 +847,11 @@ export default function PublicPortalLanding() {
             </div>
           </div>
           <div className="public-footer-links">
+            <a href="#acceso">Registro e ingreso</a>
             <a href="#cursos-virtuales">Cursos virtuales</a>
-            <a href="#cursos">Catálogo académico</a>
-            <a href="#secciones">Secciones</a>
+            <a href="#secciones">Ciclos y horarios</a>
+            <a href="#cursos">Asignaturas</a>
             <a href="#verificar-certificado">Verificar certificado</a>
-            <a href="#acceso">Acceso al campus</a>
           </div>
         </div>
       </footer>
@@ -895,7 +928,9 @@ export default function PublicPortalLanding() {
                               </span>
                               <span className="pill">{lesson.lesson_type}</span>
                             </div>
-                            <strong style={{ display: "block", margin: "0.4rem 0" }}>
+                            <strong
+                              style={{ display: "block", margin: "0.4rem 0" }}
+                            >
                               {lesson.title}
                             </strong>
                             {embed && (
@@ -928,7 +963,7 @@ export default function PublicPortalLanding() {
                 onClick={() => {
                   const selected = previewVirtualCourse;
                   setPreviewVirtualCourse(null);
-                  jumpToEnroll(
+                  jumpToAuth(
                     {
                       virtualCourseId: selected.id,
                       program: selected.title,
