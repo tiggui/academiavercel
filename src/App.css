@@ -2143,3 +2143,178 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   Mejoras del Portal Web Público (Pasos, Verificador y Acceso 2 Columnas)
+   ========================================================================== */
+
+.public-steps-band {
+  border-top: 1px solid #1f1f27;
+  border-bottom: 1px solid #1f1f27;
+  background: #0c0c10;
+  padding: 1.5rem 1.25rem;
+}
+
+.public-steps-grid {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.public-step-item {
+  background: #14141a;
+  border: 1px solid #25252f;
+  border-radius: 12px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.35rem;
+}
+
+.public-step-item strong {
+  color: #fafafa;
+  font-size: 0.96rem;
+}
+
+.public-step-item span:last-child {
+  font-size: 0.82rem;
+  color: #a1a1aa;
+}
+
+.verify-cert-form {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.verify-cert-form input {
+  flex: 1;
+  min-width: 240px;
+  padding: 0.68rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid #2e2e36;
+  background: #18181d;
+  color: #fafafa;
+  font-size: 0.92rem;
+}
+
+.public-auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.public-auth-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.public-auth-aside h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #fafafa;
+}
+
+.public-benefits-list li {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.15rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 10px;
+  background: #18181d;
+  border: 1px solid #26262f;
+}
+
+.public-benefits-list li strong {
+  color: #fafafa;
+  font-size: 0.9rem;
+}
+
+.public-benefits-list li span {
+  color: #a1a1aa;
+  font-size: 0.8rem;
+}
+
+.public-support-box {
+  padding: 0.85rem 1rem;
+  border-radius: 10px;
+  background: rgba(37, 99, 235, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.public-support-box strong {
+  color: #93c5fd;
+  font-size: 0.92rem;
+}
+
+.login-aux-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.text-link-btn {
+  background: transparent;
+  border: none;
+  color: #93c5fd;
+  font-size: 0.84rem;
+  font-weight: 500;
+  cursor: pointer;
+  padding: 0.2rem 0;
+}
+
+.text-link-btn:hover {
+  text-decoration: underline;
+}
+
+.public-footer-inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.public-footer-links {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.public-footer-links a {
+  color: #a1a1aa;
+  text-decoration: none;
+  font-size: 0.84rem;
+}
+
+.public-footer-links a:hover {
+  color: #ffffff;
+}
+
+@media (max-width: 960px) {
+  .public-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .public-auth-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .public-steps-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -148,3 +148,23 @@ export function createEphemeralAuthClient() {
     },
   });
 }
+
+
+/**
+ * Envía un correo de recuperación de contraseña al usuario.
+ */
+export async function requestPasswordReset(email) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Supabase no está configurado en el archivo .env.");
+  }
+  const normalized = String(email || "").trim().toLowerCase();
+  if (!normalized) {
+    throw new Error("Ingresa tu correo electrónico para recuperar el acceso.");
+  }
+  const { error } = await supabase.auth.resetPasswordForEmail(normalized, {
+    redirectTo: window.location.origin,
+  });
+  if (error) {
+    throw new Error(error.message);
+  }
+}

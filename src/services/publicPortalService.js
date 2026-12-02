@@ -11,6 +11,9 @@ export async function fetchPublicPortalCatalog() {
       cycles: [],
       sections: [],
       campuses: [],
+      virtualCourses: [],
+      virtualUnits: [],
+      virtualPreviews: [],
     };
   }
 
@@ -23,6 +26,7 @@ export async function fetchPublicPortalCatalog() {
     settingsRes,
     virtualCoursesRes,
     virtualUnitsRes,
+    virtualPreviewsRes,
   ] = await Promise.all([
     supabase
       .from("academic_areas")
@@ -72,6 +76,14 @@ export async function fetchPublicPortalCatalog() {
       .select("id, course_id, unit_order, title, description")
       .eq("is_published", true)
       .order("unit_order", { ascending: true }),
+    supabase
+      .from("virtual_course_lessons")
+      .select(
+        "id, unit_id, course_id, lesson_order, title, lesson_type, description, video_url, content_body, duration_minutes, is_preview"
+      )
+      .eq("is_published", true)
+      .eq("is_preview", true)
+      .order("lesson_order", { ascending: true }),
   ]);
 
   const settingsMap = {};
@@ -91,7 +103,37 @@ export async function fetchPublicPortalCatalog() {
     campuses: campusesRes.data || [],
     virtualCourses: virtualCoursesRes.data || [],
     virtualUnits: virtualUnitsRes.data || [],
+    virtualPreviews: virtualPreviewsRes.data || [],
   };
+}
+
+/**
+ * Verifica públicamente la validez de un certificado emitido por código CERT-... o hash.
+ */
+export async function verifyPublicCertificate(rawCode) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Supabase no está configurado.");
+  }
+
+  const normalized = String(rawCode || "").trim().toUpperCase();
+  if (!normalized) {
+    throw new Error("Ingresa un código de certificado o hash de verificación.");
+  }
+
+  const { data, error } = await supabase
+    .from("virtual_certificates")
+    .select(
+      "id, certificate_code, verification_hash, student_name_snapshot, course_title_snapshot, final_score, completion_pct, hours_certified, issued_at, status"
+    )
+    .or(`certificate_code.eq.${normalized},verification_hash.eq.${normalized}`)
+    .eq("status", "emitido")
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data || null;
 }
 
 /**
