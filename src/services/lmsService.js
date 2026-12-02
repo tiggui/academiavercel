@@ -4,7 +4,7 @@ export const MATERIAL_TYPE_OPTIONS = [
   { value: "pdf", label: "Documento PDF" },
   { value: "presentacion", label: "Presentación" },
   { value: "video", label: "Video educativo" },
-  { value: "enlace", label: "Enlace / Guía" },
+  { value: "enlace", label: "Enlace / Otro recurso" },
 ];
 
 export const ASSESSMENT_TYPE_OPTIONS = [

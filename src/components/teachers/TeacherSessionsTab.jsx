@@ -4,6 +4,7 @@ import {
   deleteTeacherClassSession,
   saveTeacherClassSession,
 } from "../../services/teacherManagementService";
+import ClassResourceLinksEditor from "../schedules/ClassResourceLinksEditor";
 
 export default function TeacherSessionsTab({
   teacherId,
@@ -33,6 +34,8 @@ export default function TeacherSessionsTab({
       attendance_count: "",
       delivery_mode: "presencial",
       session_status: "dictada",
+      recording_url: "",
+      resources: [],
       observations: "",
     });
   }
@@ -134,6 +137,32 @@ export default function TeacherSessionsTab({
                   {ses.observations && (
                     <div className="cell-sub">{ses.observations}</div>
                   )}
+                  {(ses.recording_url ||
+                    (Array.isArray(ses.resources) && ses.resources.length > 0)) && (
+                    <div className="chips-wrap" style={{ marginTop: "0.35rem" }}>
+                      {ses.recording_url && (
+                        <a
+                          href={ses.recording_url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="chip"
+                        >
+                          Grabación
+                        </a>
+                      )}
+                      {(ses.resources || []).map((r, idx) => (
+                        <a
+                          key={idx}
+                          href={r.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="chip"
+                        >
+                          {r.title} ({r.type})
+                        </a>
+                      ))}
+                    </div>
+                  )}
                 </td>
                 <td>{ses.duration_hours ?? "—"} h</td>
                 <td>
@@ -170,6 +199,10 @@ export default function TeacherSessionsTab({
                           start_time: ses.start_time.slice(0, 5),
                           end_time: ses.end_time.slice(0, 5),
                           attendance_count: ses.attendance_count ?? "",
+                          recording_url: ses.recording_url || "",
+                          resources: Array.isArray(ses.resources)
+                            ? ses.resources
+                            : [],
                           observations: ses.observations || "",
                         })
                       }
@@ -369,6 +402,28 @@ export default function TeacherSessionsTab({
                   </select>
                 </div>
               </div>
+
+              <div className="field">
+                <label>Enlace de grabación de la clase (opcional)</label>
+                <input
+                  type="url"
+                  placeholder="https://youtube.com/... o Google Drive"
+                  value={modalSession.recording_url || ""}
+                  onChange={(e) =>
+                    setModalSession((p) => ({
+                      ...p,
+                      recording_url: e.target.value,
+                    }))
+                  }
+                />
+              </div>
+
+              <ClassResourceLinksEditor
+                resources={modalSession.resources || []}
+                onChange={(nextResources) =>
+                  setModalSession((p) => ({ ...p, resources: nextResources }))
+                }
+              />
 
               <div className="field">
                 <label>Observaciones</label>

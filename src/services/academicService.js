@@ -312,6 +312,7 @@ export async function saveClassSchedule(schedule) {
       schedule.modality === "virtual"
         ? schedule.meeting_link?.trim() || null
         : null,
+    resources: Array.isArray(schedule.resources) ? schedule.resources : [],
     is_active: Boolean(schedule.is_active),
     notes: schedule.notes?.trim() || null,
   };

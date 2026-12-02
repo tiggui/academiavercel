@@ -401,6 +401,8 @@ export async function saveTeacherClassSession(teacherId, session) {
         : Number(session.attendance_count),
     delivery_mode: session.delivery_mode || "presencial",
     session_status: session.session_status || "dictada",
+    recording_url: session.recording_url?.trim() || null,
+    resources: Array.isArray(session.resources) ? session.resources : [],
     observations: session.observations?.trim() || null,
   };
 

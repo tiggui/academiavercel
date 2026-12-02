@@ -128,6 +128,27 @@ export default function CycleScheduleBoard({
                         )}
                       </div>
                     )}
+
+                    {showMeetingLinks &&
+                      Array.isArray(slot.resources) &&
+                      slot.resources.length > 0 && (
+                        <div className="chips-wrap" style={{ marginTop: "0.25rem" }}>
+                          {slot.resources
+                            .filter((r) => isSafeExternalUrl(r.url))
+                            .map((r, rIdx) => (
+                              <a
+                                key={`${slot.id}-res-${rIdx}`}
+                                href={r.url.trim()}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="chip"
+                                style={{ textDecoration: "none" }}
+                              >
+                                {r.title} ({r.type})
+                              </a>
+                            ))}
+                        </div>
+                      )}
                   </div>
                 </div>
               );

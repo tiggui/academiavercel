@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ASSESSMENT_TYPE_OPTIONS,
   MATERIAL_TYPE_OPTIONS,
@@ -9,6 +9,7 @@ import {
 } from "../../services/lmsService";
 import {
   PLATFORM_OPTIONS,
+  fetchStudentTaughtClasses,
   fetchStudentVirtualSessions,
   recordVirtualSessionAccess,
 } from "../../services/virtualClassService";
@@ -20,6 +21,10 @@ export default function StudentLmsSection({ studentId }) {
     submissions: [],
   });
   const [virtualSessions, setVirtualSessions] = useState([]);
+  const [taughtHistory, setTaughtHistory] = useState({
+    pastVirtualSessions: [],
+    teacherTaughtSessions: [],
+  });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [feedback, setFeedback] = useState("");
@@ -36,18 +41,70 @@ export default function StudentLmsSection({ studentId }) {
     setLoading(true);
     setError("");
     try {
-      const [lmsData, virtualData] = await Promise.all([
+      const [lmsData, virtualData, taughtData] = await Promise.all([
         fetchStudentLmsBundle(studentId),
         fetchStudentVirtualSessions(studentId),
+        fetchStudentTaughtClasses(studentId).catch(() => ({
+          pastVirtualSessions: [],
+          teacherTaughtSessions: [],
+        })),
       ]);
       setBundle(lmsData);
       setVirtualSessions(virtualData);
+      setTaughtHistory(taughtData);
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
   }, [studentId]);
+
+  const upcomingSessions = useMemo(
+    () =>
+      virtualSessions.filter((s) =>
+        ["programada", "en_vivo"].includes(s.status)
+      ),
+    [virtualSessions]
+  );
+
+  const pastClassesList = useMemo(() => {
+    const vPast = (taughtHistory.pastVirtualSessions || []).map((ses) => ({
+      key: `vs-${ses.id}`,
+      title: ses.title,
+      topic: ses.topic || ses.summary_notes || "",
+      courseName: ses.academic_courses?.name || "Clase virtual",
+      sectionName: ses.academic_sections?.name || "",
+      date: ses.session_date,
+      timeRange: `${ses.start_time?.slice(0, 5)}–${ses.end_time?.slice(0, 5)}`,
+      modeLabel:
+        PLATFORM_OPTIONS.find((p) => p.value === ses.platform)?.label ||
+        ses.platform,
+      recordingUrl: ses.recording_url || "",
+      resources: (ses.virtual_session_materials || []).map((m) => ({
+        title: m.title,
+        type: m.material_type,
+        url: m.resource_url,
+      })),
+    }));
+
+    const tPast = (taughtHistory.teacherTaughtSessions || []).map((ses) => ({
+      key: `ts-${ses.id}`,
+      title: ses.topic,
+      topic: ses.observations || "",
+      courseName: ses.teacher_courses?.course_name || "Sesión dictada",
+      sectionName: ses.classrooms?.name || ses.delivery_mode || "",
+      date: ses.session_date,
+      timeRange: `${ses.start_time?.slice(0, 5)}–${ses.end_time?.slice(0, 5)}`,
+      modeLabel:
+        ses.delivery_mode === "virtual" ? "Virtual" : "Clase dictada",
+      recordingUrl: ses.recording_url || "",
+      resources: Array.isArray(ses.resources) ? ses.resources : [],
+    }));
+
+    return [...vPast, ...tPast].sort((a, b) =>
+      String(b.date || "").localeCompare(String(a.date || ""))
+    );
+  }, [taughtHistory]);
 
   useEffect(() => {
     loadData();
@@ -139,12 +196,13 @@ export default function StudentLmsSection({ studentId }) {
       {error && <div className="alert alert-error">{error}</div>}
 
       <section className="panel">
-        <h3>Clases virtuales (Google Meet / Zoom)</h3>
+        <h3>Clases virtuales próximas y en vivo</h3>
         <p className="subtitle">
-          Accede directamente a tus clases en vivo, materiales de cada sesión y grabaciones.
+          Accede directamente a tus clases en vivo por Google Meet o Zoom y sus
+          recursos vinculados.
         </p>
         <div className="cards-grid" style={{ marginTop: "0.9rem" }}>
-          {virtualSessions.map((ses) => (
+          {upcomingSessions.map((ses) => (
             <article key={ses.id} className="entity-card">
               <div className="entity-card-top">
                 <div>
@@ -172,48 +230,161 @@ export default function StudentLmsSection({ studentId }) {
 
               {(ses.virtual_session_materials || []).length > 0 && (
                 <div className="chips-wrap">
-                  {ses.virtual_session_materials.map((m) => (
-                    <a
-                      key={m.id}
-                      href={m.resource_url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="chip"
-                      style={{ textDecoration: "none" }}
-                    >
-                      {m.title} ({m.material_type})
-                    </a>
-                  ))}
+                  {ses.virtual_session_materials.map((m) => {
+                    const embed =
+                      m.material_type === "video"
+                        ? getVideoEmbedUrl(m.resource_url)
+                        : null;
+                    return embed ? (
+                      <button
+                        key={m.id}
+                        type="button"
+                        className="chip"
+                        style={{ cursor: "pointer" }}
+                        onClick={() =>
+                          setPreviewVideo({
+                            title: m.title,
+                            embedUrl: embed,
+                          })
+                        }
+                      >
+                        ▶ {m.title} (video)
+                      </button>
+                    ) : (
+                      <a
+                        key={m.id}
+                        href={m.resource_url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="chip"
+                        style={{ textDecoration: "none" }}
+                      >
+                        {m.title} ({m.material_type})
+                      </a>
+                    );
+                  })}
                 </div>
               )}
 
               <div className="row-actions">
-                {["programada", "en_vivo"].includes(ses.status) && (
-                  <button
-                    type="button"
-                    className="btn-primary btn-xs"
-                    onClick={() => handleJoinVirtualClass(ses)}
-                  >
-                    Entrar por{" "}
-                    {ses.platform === "google_meet" ? "Google Meet" : "Zoom"}
-                  </button>
-                )}
-                {ses.recording_url && (
-                  <a
-                    href={ses.recording_url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="btn-secondary btn-xs btn-link-btn"
-                  >
-                    Ver grabación
-                  </a>
-                )}
+                <button
+                  type="button"
+                  className="btn-primary btn-xs"
+                  onClick={() => handleJoinVirtualClass(ses)}
+                >
+                  Entrar por{" "}
+                  {ses.platform === "google_meet" ? "Google Meet" : "Zoom"}
+                </button>
               </div>
             </article>
           ))}
-          {virtualSessions.length === 0 && (
+          {upcomingSessions.length === 0 && (
             <p className="subtitle">
-              No hay sesiones virtuales programadas para tus secciones.
+              No hay sesiones virtuales programadas en este momento.
+            </p>
+          )}
+        </div>
+      </section>
+
+      <section className="panel">
+        <h3>Clases anteriores ya dictadas ({pastClassesList.length})</h3>
+        <p className="subtitle">
+          Repasa grabaciones, resúmenes y recursos compartidos (videos, PDFs y
+          enlaces) de sesiones anteriores.
+        </p>
+        <div className="cards-grid" style={{ marginTop: "0.9rem" }}>
+          {pastClassesList.map((cls) => {
+            const recEmbed = cls.recordingUrl
+              ? getVideoEmbedUrl(cls.recordingUrl)
+              : null;
+            return (
+              <article key={cls.key} className="entity-card">
+                <div className="entity-card-top">
+                  <div>
+                    <div className="title-with-badge">
+                      <span className="pill">{cls.modeLabel}</span>
+                      <span className="chip">{cls.date}</span>
+                    </div>
+                    <h4>{cls.title}</h4>
+                    <p className="subtitle">
+                      {cls.courseName}
+                      {cls.sectionName ? ` · ${cls.sectionName}` : ""} ·{" "}
+                      {cls.timeRange}
+                    </p>
+                  </div>
+                </div>
+
+                {cls.topic && <p className="subtitle">{cls.topic}</p>}
+
+                {cls.resources.length > 0 && (
+                  <div className="chips-wrap">
+                    {cls.resources.map((res, idx) => {
+                      const embed =
+                        res.type === "video" ? getVideoEmbedUrl(res.url) : null;
+                      return embed ? (
+                        <button
+                          key={`${cls.key}-r-${idx}`}
+                          type="button"
+                          className="chip"
+                          style={{ cursor: "pointer" }}
+                          onClick={() =>
+                            setPreviewVideo({
+                              title: res.title,
+                              embedUrl: embed,
+                            })
+                          }
+                        >
+                          ▶ {res.title} ({res.type})
+                        </button>
+                      ) : (
+                        <a
+                          key={`${cls.key}-r-${idx}`}
+                          href={res.url}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="chip"
+                          style={{ textDecoration: "none" }}
+                        >
+                          {res.title} ({res.type})
+                        </a>
+                      );
+                    })}
+                  </div>
+                )}
+
+                {cls.recordingUrl && (
+                  <div className="row-actions">
+                    {recEmbed ? (
+                      <button
+                        type="button"
+                        className="btn-primary btn-xs"
+                        onClick={() =>
+                          setPreviewVideo({
+                            title: `Grabación: ${cls.title}`,
+                            embedUrl: recEmbed,
+                          })
+                        }
+                      >
+                        ▶ Ver clase grabada
+                      </button>
+                    ) : (
+                      <a
+                        href={cls.recordingUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="btn-secondary btn-xs btn-link-btn"
+                      >
+                        Abrir grabación
+                      </a>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
+          {pastClassesList.length === 0 && (
+            <p className="subtitle">
+              Aún no hay clases dictadas registradas en tu historial.
             </p>
           )}
         </div>

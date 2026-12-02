@@ -7,6 +7,7 @@ import {
   saveClassSchedule,
 } from "../../services/academicService";
 import { DAYS_OF_WEEK } from "../../services/teacherManagementService";
+import ClassResourceLinksEditor from "../schedules/ClassResourceLinksEditor";
 
 export default function ClassSchedulingTab({
   sections,
@@ -76,6 +77,7 @@ export default function ClassSchedulingTab({
       end_time: shiftDefaultTimes.end,
       modality: defaultSection?.modality || "presencial",
       meeting_link: "",
+      resources: [],
       is_active: true,
       notes: "",
     });
@@ -262,6 +264,9 @@ export default function ClassSchedulingTab({
                                 start_time: item.start_time.slice(0, 5),
                                 end_time: item.end_time.slice(0, 5),
                                 meeting_link: item.meeting_link || "",
+                                resources: Array.isArray(item.resources)
+                                  ? item.resources
+                                  : [],
                                 notes: item.notes || "",
                               })
                             }
@@ -349,6 +354,9 @@ export default function ClassSchedulingTab({
                                 start_time: item.start_time.slice(0, 5),
                                 end_time: item.end_time.slice(0, 5),
                                 meeting_link: item.meeting_link || "",
+                                resources: Array.isArray(item.resources)
+                                  ? item.resources
+                                  : [],
                                 notes: item.notes || "",
                               })
                             }
@@ -584,6 +592,13 @@ export default function ClassSchedulingTab({
                   }
                 />
               </div>
+
+              <ClassResourceLinksEditor
+                resources={modalSchedule.resources || []}
+                onChange={(nextResources) =>
+                  setModalSchedule((p) => ({ ...p, resources: nextResources }))
+                }
+              />
 
               <label className="checkbox-label">
                 <input

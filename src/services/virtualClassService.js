@@ -225,3 +225,53 @@ export async function recordVirtualSessionAccess(
     })
   );
 }
+
+
+/**
+ * Obtiene el historial completo de clases anteriores ya dictadas visibles para el estudiante
+ * (tanto sesiones virtuales finalizadas como sesiones registradas por docentes).
+ */
+export async function fetchStudentTaughtClasses(studentId) {
+  const client = ensureClient();
+
+  const [enrollments, virtualSessions, teacherSessions] = await Promise.all([
+    unwrap(
+      client
+        .from("student_enrollments")
+        .select("section_id")
+        .eq("student_id", studentId)
+        .in("enrollment_status", ["preinscrito", "matriculado", "en_curso"])
+    ),
+    unwrap(
+      client
+        .from("virtual_sessions")
+        .select(
+          "*, academic_sections(id, code, name, shift), academic_courses(id, code, name), virtual_session_materials(*)"
+        )
+        .eq("status", "realizada")
+        .order("session_date", { ascending: false })
+        .order("start_time", { ascending: false })
+    ),
+    unwrap(
+      client
+        .from("teacher_class_sessions")
+        .select(
+          "*, teacher_courses(id, course_code, course_name, group_code), classrooms(id, code, name)"
+        )
+        .eq("session_status", "dictada")
+        .order("session_date", { ascending: false })
+        .order("start_time", { ascending: false })
+    ).catch(() => []),
+  ]);
+
+  const sectionIds = enrollments.map((e) => e.section_id).filter(Boolean);
+  const filteredVirtual =
+    sectionIds.length > 0
+      ? virtualSessions.filter((s) => sectionIds.includes(s.section_id))
+      : virtualSessions;
+
+  return {
+    pastVirtualSessions: filteredVirtual,
+    teacherTaughtSessions: teacherSessions || [],
+  };
+}

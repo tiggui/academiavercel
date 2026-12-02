@@ -274,7 +274,7 @@ export async function fetchStudentCycleSchedules(enrollments = []) {
   const { data, error } = await supabase
     .from("class_schedules")
     .select(
-      "id, section_id, course_id, teacher_id, classroom_id, day_of_week, start_time, end_time, modality, meeting_link, notes, academic_courses(id, code, name), academic_sections(id, code, name, shift, cycle_id, academic_cycles(id, code, name)), classrooms(id, code, name)"
+      "id, section_id, course_id, teacher_id, classroom_id, day_of_week, start_time, end_time, modality, meeting_link, resources, notes, academic_courses(id, code, name), academic_sections(id, code, name, shift, cycle_id, academic_cycles(id, code, name)), classrooms(id, code, name)"
     )
     .in("section_id", targetSectionIds)
     .eq("is_active", true)
