@@ -14,6 +14,7 @@ const INITIAL_FORM = {
   program: PROGRAM_OPTIONS[0],
   cycleId: "",
   sectionId: "",
+  virtualCourseId: "",
   password: "",
   confirmPassword: "",
   acceptTerms: false,
@@ -22,6 +23,7 @@ const INITIAL_FORM = {
 export default function StudentRegistrationForm({
   courses = [],
   sections = [],
+  virtualCourses = [],
   preselection = null,
 }) {
   const [form, setForm] = useState(INITIAL_FORM);
@@ -50,6 +52,7 @@ export default function StudentRegistrationForm({
       program: preselection.program || prev.program,
       cycleId: preselection.cycleId || prev.cycleId,
       sectionId: preselection.sectionId || prev.sectionId,
+      virtualCourseId: preselection.virtualCourseId ?? prev.virtualCourseId,
     }));
   }, [preselection]);
 
@@ -301,6 +304,28 @@ export default function StudentRegistrationForm({
             </select>
           </div>
         </div>
+
+        {virtualCourses.length > 0 && (
+          <div className="field">
+            <label htmlFor="virtualCourseId">
+              Curso virtual a solicitar (opcional)
+            </label>
+            <select
+              id="virtualCourseId"
+              name="virtualCourseId"
+              value={form.virtualCourseId}
+              onChange={handleChange}
+            >
+              <option value="">Ninguno por ahora</option>
+              {virtualCourses.map((vc) => (
+                <option key={vc.id} value={vc.id}>
+                  {vc.title}{" "}
+                  {vc.is_free ? "(Gratuito)" : `(${vc.currency} ${vc.price})`}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <div className="field-row">
           <div className="field">

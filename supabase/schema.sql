@@ -768,3 +768,9 @@ create table if not exists public.payment_transactions (
 -- Lectura pública (anon) sobre academic_areas, academic_courses, academic_cycles,
 -- academic_sections (abierta/en_curso), campuses y settings públicos;
 -- y preinscripción automática desde handle_new_student() y StudentPortal.
+
+
+-- Plataforma de Cursos Virtuales (7 módulos):
+-- Aplicado vía migración `virtual_courses_academy_modules` y `virtual_courses_security_hardening`:
+-- tablas virtual_courses, virtual_course_units, virtual_course_lessons, virtual_lesson_answer_keys,
+-- virtual_enrollments, virtual_payments, virtual_lesson_progress, virtual_lesson_submissions y virtual_certificates.

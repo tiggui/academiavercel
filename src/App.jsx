@@ -23,7 +23,18 @@ import ExamsModuleView from "./components/exams/ExamsModuleView";
 import PerformanceModuleView from "./components/performance/PerformanceModuleView";
 import TreasuryModuleView from "./components/treasury/TreasuryModuleView";
 import ExecutiveReportsModuleView from "./components/reports/ExecutiveReportsModuleView";
+import VirtualAcademyModuleView from "./components/virtual_courses/VirtualAcademyModuleView";
 import "./App.css";
+
+const VIRTUAL_ACADEMY_TABS = new Set([
+  "vcatalog",
+  "vcourses",
+  "venrollments",
+  "vpayments",
+  "vclassroom",
+  "vtracking",
+  "vcertificates",
+]);
 
 export default function App() {
   const [session, setSession] = useState(null);
@@ -182,6 +193,15 @@ export default function App() {
           )}
           {userContext.isAdmin && activeTab === "reports" && (
             <ExecutiveReportsModuleView />
+          )}
+          {VIRTUAL_ACADEMY_TABS.has(activeTab) && (
+            <VirtualAcademyModuleView
+              currentUserId={userContext.profile.id}
+              initialTab={activeTab}
+              isTreasuryOnly={
+                userContext.isTreasuryManager && !userContext.isStudentManager
+              }
+            />
           )}
         </AdminLayout>
       );

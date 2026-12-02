@@ -11,6 +11,7 @@ import LmsModuleView from "../lms/LmsModuleView";
 import VirtualClassesModuleView from "../virtual/VirtualClassesModuleView";
 import ExamsModuleView from "../exams/ExamsModuleView";
 import PerformanceModuleView from "../performance/PerformanceModuleView";
+import VirtualAcademyModuleView from "../virtual_courses/VirtualAcademyModuleView";
 
 export default function TeacherPortal({ context }) {
   const { profile } = context;
@@ -117,6 +118,15 @@ export default function TeacherPortal({ context }) {
             >
               Calificaciones y rendimiento
             </button>
+            <button
+              type="button"
+              className={`subtab-btn ${
+                portalTab === "vcourses" ? "is-active" : ""
+              }`}
+              onClick={() => setPortalTab("vcourses")}
+            >
+              Cursos Virtuales (E-learning)
+            </button>
           </div>
 
           {portalTab === "teaching" &&
@@ -152,7 +162,12 @@ export default function TeacherPortal({ context }) {
             ))}
         </section>
 
-        {portalTab === "performance" ? (
+        {portalTab === "vcourses" ? (
+          <VirtualAcademyModuleView
+            currentUserId={profile.id}
+            isTeacherOnly
+          />
+        ) : portalTab === "performance" ? (
           <PerformanceModuleView currentUserId={profile.id} />
         ) : portalTab === "exams" ? (
           <ExamsModuleView currentUserId={profile.id} />

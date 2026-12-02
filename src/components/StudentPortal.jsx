@@ -11,6 +11,7 @@ import StudentExamsSection from "./exams/StudentExamsSection";
 import StudentPerformanceSection from "./performance/StudentPerformanceSection";
 import StudentPaymentsSection from "./treasury/StudentPaymentsSection";
 import StudentCourseCatalogTab from "./StudentCourseCatalogTab";
+import StudentVirtualAcademyView from "./virtual_courses/StudentVirtualAcademyView";
 
 export default function StudentPortal({ context, onProfileUpdated }) {
   const { profile } = context;
@@ -119,6 +120,15 @@ export default function StudentPortal({ context, onProfileUpdated }) {
                     onClick={() => setPortalTab("enroll")}
                   >
                     Inscribirme en cursos
+                  </button>
+                  <button
+                    type="button"
+                    className={`subtab-btn ${
+                      portalTab === "virtual_academy" ? "is-active" : ""
+                    }`}
+                    onClick={() => setPortalTab("virtual_academy")}
+                  >
+                    Cursos Virtuales
                   </button>
                   <button
                     type="button"
@@ -253,6 +263,10 @@ export default function StudentPortal({ context, onProfileUpdated }) {
               fetchStudentFullProfile(profile.id).then(setStudentBundle)
             }
           />
+        )}
+
+        {portalTab === "virtual_academy" && profile.role_code === "student" && (
+          <StudentVirtualAcademyView studentId={profile.id} />
         )}
 
         {portalTab === "lms" && profile.role_code === "student" && (

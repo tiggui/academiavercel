@@ -175,6 +175,58 @@ export const ADMIN_NAV_GROUPS = [
       },
     ],
   },
+  {
+    moduleLabel: "Plataforma de Cursos Virtuales",
+    adminOnly: false,
+    treasuryAccess: true,
+    items: [
+      {
+        id: "vcatalog",
+        label: "Catálogo virtual",
+        treasuryAllowed: true,
+        description:
+          "Publicar y explorar cursos virtuales disponibles para inscripción.",
+      },
+      {
+        id: "vcourses",
+        label: "Gestión de cursos virtuales",
+        description:
+          "Crear cursos virtuales, organizar unidades y cargar lecciones.",
+      },
+      {
+        id: "venrollments",
+        label: "Inscripciones virtuales",
+        treasuryAllowed: true,
+        description:
+          "Solicitar, revisar y aprobar inscripciones a cursos virtuales.",
+      },
+      {
+        id: "vpayments",
+        label: "Pagos virtuales",
+        treasuryAllowed: true,
+        description:
+          "Verificar comprobantes de pago y habilitar o revocar acceso al aula.",
+      },
+      {
+        id: "vclassroom",
+        label: "Aula virtual (Cursos)",
+        description:
+          "Videos, PDF, lecturas, entrega de tareas y evaluaciones autocalificables.",
+      },
+      {
+        id: "vtracking",
+        label: "Seguimiento",
+        description:
+          "Monitoreo de avance porcentual, lecciones completadas y notas del estudiante.",
+      },
+      {
+        id: "vcertificates",
+        label: "Certificados",
+        description:
+          "Emisión de certificados verificables de aprobación por curso virtual.",
+      },
+    ],
+  },
 ];
 
 export default function AdminLayout({
@@ -191,6 +243,17 @@ export default function AdminLayout({
       return true;
     }
     return isStudentManager;
+  }).map((group) => {
+    if (!isStudentManager && isTreasuryManager && group.treasuryAccess) {
+      const hasFiltered = group.items.some((i) => i.treasuryAllowed !== undefined);
+      if (hasFiltered) {
+        return {
+          ...group,
+          items: group.items.filter((i) => i.treasuryAllowed),
+        };
+      }
+    }
+    return group;
   });
   const allVisibleItems = visibleGroups.flatMap((g) => g.items);
   const activeGroup =

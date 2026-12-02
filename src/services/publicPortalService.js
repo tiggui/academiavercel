@@ -14,46 +14,65 @@ export async function fetchPublicPortalCatalog() {
     };
   }
 
-  const [areasRes, coursesRes, cyclesRes, sectionsRes, campusesRes, settingsRes] =
-    await Promise.all([
-      supabase
-        .from("academic_areas")
-        .select("id, code, name, description, color_hex")
-        .eq("is_active", true)
-        .order("name", { ascending: true }),
-      supabase
-        .from("academic_courses")
-        .select(
-          "id, area_id, code, name, weekly_hours, credits, description, academic_areas(id, code, name, color_hex)"
-        )
-        .eq("is_active", true)
-        .order("name", { ascending: true }),
-      supabase
-        .from("academic_cycles")
-        .select("id, code, name, cycle_type, start_date, end_date, status, description")
-        .eq("is_active", true)
-        .order("start_date", { ascending: false }),
-      supabase
-        .from("academic_sections")
-        .select(
-          "id, cycle_id, campus_id, code, name, shift, modality, max_capacity, status, notes, academic_cycles(id, code, name), campuses(id, name, city)"
-        )
-        .in("status", ["abierta", "en_curso"])
-        .order("name", { ascending: true }),
-      supabase
-        .from("campuses")
-        .select("id, code, name, city, address, phone, email, manager_name")
-        .eq("is_active", true)
-        .order("name", { ascending: true }),
-      supabase
-        .from("system_settings")
-        .select("key, value")
-        .in("key", [
-          "academy_name",
-          "support_email",
-          "allow_student_self_registration",
-        ]),
-    ]);
+  const [
+    areasRes,
+    coursesRes,
+    cyclesRes,
+    sectionsRes,
+    campusesRes,
+    settingsRes,
+    virtualCoursesRes,
+    virtualUnitsRes,
+  ] = await Promise.all([
+    supabase
+      .from("academic_areas")
+      .select("id, code, name, description, color_hex")
+      .eq("is_active", true)
+      .order("name", { ascending: true }),
+    supabase
+      .from("academic_courses")
+      .select(
+        "id, area_id, code, name, weekly_hours, credits, description, academic_areas(id, code, name, color_hex)"
+      )
+      .eq("is_active", true)
+      .order("name", { ascending: true }),
+    supabase
+      .from("academic_cycles")
+      .select("id, code, name, cycle_type, start_date, end_date, status, description")
+      .eq("is_active", true)
+      .order("start_date", { ascending: false }),
+    supabase
+      .from("academic_sections")
+      .select(
+        "id, cycle_id, campus_id, code, name, shift, modality, max_capacity, status, notes, academic_cycles(id, code, name), campuses(id, name, city)"
+      )
+      .in("status", ["abierta", "en_curso"])
+      .order("name", { ascending: true }),
+    supabase
+      .from("campuses")
+      .select("id, code, name, city, address, phone, email, manager_name")
+      .eq("is_active", true)
+      .order("name", { ascending: true }),
+    supabase
+      .from("system_settings")
+      .select("key, value")
+      .in("key", [
+        "academy_name",
+        "support_email",
+        "allow_student_self_registration",
+      ]),
+    supabase
+      .from("virtual_courses")
+      .select("*, teachers(id, full_name, specialty)")
+      .eq("is_published", true)
+      .order("is_featured", { ascending: false })
+      .order("created_at", { ascending: false }),
+    supabase
+      .from("virtual_course_units")
+      .select("id, course_id, unit_order, title, description")
+      .eq("is_published", true)
+      .order("unit_order", { ascending: true }),
+  ]);
 
   const settingsMap = {};
   for (const row of settingsRes.data || []) {
@@ -70,6 +89,8 @@ export async function fetchPublicPortalCatalog() {
     cycles: cyclesRes.data || [],
     sections: sectionsRes.data || [],
     campuses: campusesRes.data || [],
+    virtualCourses: virtualCoursesRes.data || [],
+    virtualUnits: virtualUnitsRes.data || [],
   };
 }
 

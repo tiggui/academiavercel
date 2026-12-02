@@ -13,6 +13,8 @@ export default function PublicPortalLanding() {
     cycles: [],
     sections: [],
     campuses: [],
+    virtualCourses: [],
+    virtualUnits: [],
   });
   const [loading, setLoading] = useState(true);
   const [selectedAreaId, setSelectedAreaId] = useState("all");
@@ -62,6 +64,7 @@ export default function PublicPortalLanding() {
           </div>
 
           <nav className="public-nav-links" aria-label="Navegación pública">
+            <a href="#cursos-virtuales">Cursos virtuales</a>
             <a href="#cursos">Cursos</a>
             <a href="#secciones">Ciclos y secciones</a>
             <a href="#sedes">Sedes</a>
@@ -137,6 +140,77 @@ export default function PublicPortalLanding() {
       </section>
 
       <main className="public-main">
+        {(catalog.virtualCourses || []).length > 0 && (
+          <section id="cursos-virtuales" className="public-section">
+            <div className="panel-header">
+              <div>
+                <span className="eyebrow">Catálogo virtual · E-learning</span>
+                <h2>Cursos virtuales certificados</h2>
+                <p className="subtitle">
+                  Estudia a tu ritmo con videos, guías PDF, tareas, evaluaciones
+                  autocalificadas y certificado digital.
+                </p>
+              </div>
+            </div>
+
+            <div className="public-cards-grid">
+              {catalog.virtualCourses.map((vc) => {
+                const vcUnits = (catalog.virtualUnits || []).filter(
+                  (u) => u.course_id === vc.id
+                );
+                return (
+                  <article key={vc.id} className="entity-card">
+                    <div className="title-with-badge">
+                      <span
+                        className="area-dot"
+                        style={{
+                          backgroundColor: vc.cover_color || "#2563eb",
+                        }}
+                      />
+                      <span className="pill">{vc.category}</span>
+                      <span className="chip">{vc.estimated_hours} h</span>
+                      {vc.is_free ? (
+                        <span className="badge badge-active">Gratuito</span>
+                      ) : (
+                        <span className="chip">
+                          {vc.currency} {Number(vc.price).toFixed(2)}
+                        </span>
+                      )}
+                    </div>
+                    <h4>{vc.title}</h4>
+                    <p className="subtitle">{vc.short_description}</p>
+                    <small className="subtitle">
+                      {vcUnits.length} unidades temáticas
+                      {vc.teachers?.full_name
+                        ? ` · Prof. ${vc.teachers.full_name}`
+                        : ""}
+                    </small>
+                    <div className="row-actions" style={{ marginTop: "0.75rem" }}>
+                      <button
+                        type="button"
+                        className="btn-primary btn-xs"
+                        disabled={!catalog.allowSelfRegistration}
+                        onClick={() =>
+                          jumpToEnroll(
+                            {
+                              virtualCourseId: vc.id,
+                              program: vc.title,
+                              label: `Curso virtual seleccionado: ${vc.title}`,
+                            },
+                            "register"
+                          )
+                        }
+                      >
+                        Solicitar inscripción virtual
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        )}
+
         <section id="cursos" className="public-section">
           <div className="panel-header">
             <div>
@@ -373,6 +447,7 @@ export default function PublicPortalLanding() {
               <StudentRegistrationForm
                 courses={catalog.courses}
                 sections={catalog.sections}
+                virtualCourses={catalog.virtualCourses || []}
                 preselection={preselection}
               />
             ) : (

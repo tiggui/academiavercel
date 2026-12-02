@@ -101,6 +101,7 @@ export async function registerStudent(formValues) {
     program: formValues.program,
     cycle_id: formValues.cycleId || null,
     section_id: formValues.sectionId || null,
+    virtual_course_id: formValues.virtualCourseId || null,
   };
 
   const { data, error } = await supabase.auth.signUp({
