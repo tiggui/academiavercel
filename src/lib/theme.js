@@ -4,19 +4,19 @@ const STORAGE_KEY = "academia_theme";
 const THEME_EVENT = "academia-theme-change";
 
 export function getInitialTheme() {
-  if (typeof window === "undefined") return "dark";
+  if (typeof window === "undefined") return "light";
   try {
     const saved = window.localStorage.getItem(STORAGE_KEY);
     if (saved === "light" || saved === "dark") return saved;
   } catch {
     // ignore storage errors
   }
-  return "dark";
+  return "light";
 }
 
 export function applyDocumentTheme(theme) {
   if (typeof document === "undefined") return;
-  const resolved = theme === "light" ? "light" : "dark";
+  const resolved = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = resolved;
   document.documentElement.style.colorScheme = resolved;
   try {
