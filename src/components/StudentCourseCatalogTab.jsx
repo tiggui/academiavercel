@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   fetchPublicPortalCatalog,
+  getCourseImage,
   selfEnrollStudent,
 } from "../services/publicPortalService";
+import CycleScheduleBoard from "./schedules/CycleScheduleBoard";
 
 export default function StudentCourseCatalogTab({
   studentId,
@@ -14,6 +16,7 @@ export default function StudentCourseCatalogTab({
     courses: [],
     cycles: [],
     sections: [],
+    schedules: [],
   });
   const [loading, setLoading] = useState(true);
   const [areaFilter, setAreaFilter] = useState("all");
@@ -117,6 +120,21 @@ export default function StudentCourseCatalogTab({
       {feedback && <div className="alert alert-success">{feedback}</div>}
       {error && <div className="alert alert-error">{error}</div>}
 
+      {selectedSectionId && (
+        <div className="panel schedule-preview-box" style={{ marginBottom: "1rem" }}>
+          <strong style={{ display: "block", marginBottom: "0.45rem" }}>
+            Horario semanal del ciclo / sección elegida
+          </strong>
+          <CycleScheduleBoard
+            compact
+            schedules={(catalog.schedules || []).filter(
+              (s) => s.section_id === selectedSectionId
+            )}
+            emptyMessage="Esta sección aún no tiene bloques horarios registrados."
+          />
+        </div>
+      )}
+
       <div className="cards-grid">
         {filteredCourses.map((course) => {
           const alreadySameProgram = existingEnrollments.some(
@@ -125,7 +143,18 @@ export default function StudentCourseCatalogTab({
               !["retirado", "anulado"].includes(e.enrollment_status)
           );
           return (
-            <article key={course.id} className="entity-card">
+            <article key={course.id} className="entity-card course-visual-card">
+              <div className="course-cover-wrap">
+                <img
+                  src={getCourseImage(course)}
+                  alt={course.name}
+                  className="course-cover-img"
+                  loading="lazy"
+                />
+                <span className="course-cover-badge">
+                  {course.weekly_hours} h/sem
+                </span>
+              </div>
               <div className="entity-card-top">
                 <div>
                   <div className="title-with-badge">

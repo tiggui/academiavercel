@@ -311,6 +311,14 @@ export default function StudentOverviewTab({
             <button
               type="button"
               className="student-quick-card"
+              onClick={() => onNavigate("schedule")}
+            >
+              <strong>Mi horario del ciclo</strong>
+              <span>Clases semanales de tu sección</span>
+            </button>
+            <button
+              type="button"
+              className="student-quick-card"
               onClick={() => onNavigate("enroll")}
             >
               <strong>Inscribirme en cursos</strong>
@@ -323,14 +331,6 @@ export default function StudentOverviewTab({
             >
               <strong>Certificados y progreso</strong>
               <span>Revisa avance y descarga diplomas</span>
-            </button>
-            <button
-              type="button"
-              className="student-quick-card"
-              onClick={() => onNavigate("performance")}
-            >
-              <strong>Mi rendimiento</strong>
-              <span>Promedios, evolución y temas débiles</span>
             </button>
             <button
               type="button"

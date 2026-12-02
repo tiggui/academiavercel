@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { COURSE_IMAGE_PRESETS } from "../../services/publicPortalService";
 import {
   VIRTUAL_LESSON_TYPE_OPTIONS,
   VIRTUAL_LEVEL_OPTIONS,
@@ -20,6 +21,7 @@ const EMPTY_COURSE_FORM = {
   shortDescription: "",
   syllabusSummary: "",
   coverColor: "#2563eb",
+  imageUrl: "/images/courses/math-course.svg",
   teacherId: "",
   price: "120",
   currency: "PEN",
@@ -117,6 +119,7 @@ export default function VirtualCourseBuilderTab({
       shortDescription: course.short_description || "",
       syllabusSummary: course.syllabus_summary || "",
       coverColor: course.cover_color || "#2563eb",
+      imageUrl: course.image_url || "",
       teacherId: course.teacher_id || "",
       price: String(course.price ?? 0),
       currency: course.currency || "PEN",
@@ -450,6 +453,31 @@ export default function VirtualCourseBuilderTab({
                     })
                   }
                 />
+              </label>
+              <label className="full-span">
+                <span>Imagen de portada (predefinida o URL)</span>
+                <div className="field-row">
+                  <select
+                    value={courseForm.imageUrl}
+                    onChange={(e) =>
+                      setCourseForm({ ...courseForm, imageUrl: e.target.value })
+                    }
+                  >
+                    <option value="">Automática según categoría</option>
+                    {COURSE_IMAGE_PRESETS.map((p) => (
+                      <option key={p.value} value={p.value}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    value={courseForm.imageUrl}
+                    onChange={(e) =>
+                      setCourseForm({ ...courseForm, imageUrl: e.target.value })
+                    }
+                    placeholder="/images/courses/math-course.svg o https://..."
+                  />
+                </div>
               </label>
               <label className="full-span">
                 <span>Descripción corta</span>

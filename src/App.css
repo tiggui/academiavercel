@@ -2318,3 +2318,145 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   Portadas de Cursos, Hero Visual y Horarios por Ciclo / Sección
+   ========================================================================== */
+
+.public-hero-visual {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.public-hero-artwork {
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid #27272a;
+  background: #0b1120;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+}
+
+.public-hero-artwork img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.course-visual-card {
+  overflow: hidden;
+}
+
+.course-cover-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #27272a;
+  background: #0b1120;
+}
+
+.course-cover-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.25s ease;
+}
+
+.course-visual-card:hover .course-cover-img {
+  transform: scale(1.04);
+}
+
+.course-cover-badge {
+  position: absolute;
+  top: 0.65rem;
+  right: 0.65rem;
+  padding: 0.24rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  background: rgba(9, 9, 11, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #fafafa;
+  backdrop-filter: blur(6px);
+}
+
+.section-schedule-box,
+.schedule-preview-box {
+  background: #111116;
+  border: 1px solid #26262f;
+  border-radius: 10px;
+  padding: 0.75rem 0.85rem;
+}
+
+.section-schedule-title {
+  display: block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #93c5fd;
+  margin-bottom: 0.45rem;
+}
+
+.schedule-compact-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.schedule-compact-day {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.schedule-day-tag {
+  min-width: 34px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #93c5fd;
+  padding-top: 0.16rem;
+}
+
+.schedule-compact-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.schedule-slot-chip {
+  font-size: 0.75rem;
+  padding: 0.16rem 0.48rem;
+  border-radius: 6px;
+  background: #1a1a22;
+  border: 1px solid #2c2c38;
+  color: #e4e4e7;
+}
+
+.schedule-slot-chip strong {
+  color: #ffffff;
+}
+
+.schedule-week-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 960px) {
+  .schedule-week-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .schedule-week-grid {
+    grid-template-columns: 1fr;
+  }
+}

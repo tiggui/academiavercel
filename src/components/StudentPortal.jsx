@@ -11,7 +11,9 @@ import { fetchStudentLmsBundle } from "../services/lmsService";
 import { fetchStudentVirtualSessions } from "../services/virtualClassService";
 import { fetchStudentExamsBundle } from "../services/examBankService";
 import { fetchTreasuryBundle } from "../services/treasuryService";
+import { fetchStudentCycleSchedules } from "../services/publicPortalService";
 import StudentOverviewTab from "./students/StudentOverviewTab";
+import CycleScheduleBoard from "./schedules/CycleScheduleBoard";
 import StudentLmsSection from "./lms/StudentLmsSection";
 import StudentExamsSection from "./exams/StudentExamsSection";
 import StudentPerformanceSection from "./performance/StudentPerformanceSection";
@@ -29,6 +31,13 @@ const STUDENT_NAV_GROUPS = [
         label: "Inicio y resumen",
         description:
           "Vista general de tus cursos activos, clases en vivo, tareas y estado de pagos.",
+        studentOnly: true,
+      },
+      {
+        id: "schedule",
+        label: "Mi horario del ciclo",
+        description:
+          "Horario semanal de las secciones y ciclos en los que estás matriculado.",
         studentOnly: true,
       },
       {
@@ -111,6 +120,7 @@ export default function StudentPortal({ context, onProfileUpdated }) {
     program: profile.program || PROGRAM_OPTIONS[0],
   });
   const [studentBundle, setStudentBundle] = useState(null);
+  const [cycleSchedules, setCycleSchedules] = useState([]);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
   const [virtualBundle, setVirtualBundle] = useState({
     courses: [],
@@ -162,7 +172,13 @@ export default function StudentPortal({ context, onProfileUpdated }) {
         })),
       ]);
 
-    if (sData) setStudentBundle(sData);
+    if (sData) {
+      setStudentBundle(sData);
+      const scheds = await fetchStudentCycleSchedules(sData.enrollments).catch(
+        () => []
+      );
+      setCycleSchedules(scheds);
+    }
     setAttendanceRecords(aData || []);
     setVirtualBundle(vData);
     setLmsBundle(lData);
@@ -248,8 +264,13 @@ export default function StudentPortal({ context, onProfileUpdated }) {
     return {
       virtual_academy: unlockedVirtual > 0 ? unlockedVirtual : null,
       payments: pendingCharges > 0 ? pendingCharges : null,
+      schedule: cycleSchedules.length > 0 ? cycleSchedules.length : null,
     };
-  }, [virtualBundle.enrollments, treasuryBundle.charges]);
+  }, [
+    virtualBundle.enrollments,
+    treasuryBundle.charges,
+    cycleSchedules.length,
+  ]);
 
   const studentRecord = studentBundle?.student;
   const studentStatusLabel = studentRecord
@@ -366,6 +387,48 @@ export default function StudentPortal({ context, onProfileUpdated }) {
               treasuryBundle={treasuryBundle}
               onNavigate={setPortalTab}
             />
+          )}
+
+          {portalTab === "schedule" && isStudent && (
+            <div className="admin-stack">
+              <section className="panel">
+                <div className="panel-header">
+                  <div>
+                    <h3>Horario semanal de tus ciclos matriculados</h3>
+                    <p className="subtitle">
+                      Bloques de clase, aulas y modalidad correspondientes a las
+                      secciones y ciclos de tu matrícula.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn-secondary btn-xs"
+                    onClick={() => setPortalTab("enroll")}
+                  >
+                    + Inscribirme en otro curso
+                  </button>
+                </div>
+
+                {(studentBundle?.enrollments || []).length > 0 && (
+                  <div className="chips-wrap" style={{ marginBottom: "1rem" }}>
+                    {studentBundle.enrollments.map((enr) => (
+                      <span key={enr.id} className="chip">
+                        {enr.enrollment_code || enr.program} ·{" "}
+                        {enr.academic_cycles?.name || "Ciclo"}
+                        {enr.academic_sections?.name
+                          ? ` (${enr.academic_sections.name})`
+                          : ""}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <CycleScheduleBoard
+                  schedules={cycleSchedules}
+                  emptyMessage="Todavía no tienes bloques horarios asociados a tus matrículas actuales. Puedes inscribirte en una sección abierta en 'Inscribirme en cursos'."
+                />
+              </section>
+            </div>
           )}
 
           {portalTab === "enroll" && isStudent && (

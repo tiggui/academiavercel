@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchPublicPortalCatalog,
+  getCourseImage,
   verifyPublicCertificate,
 } from "../services/publicPortalService";
 import { getVideoEmbedUrl } from "../services/virtualCoursesService";
+import CycleScheduleBoard from "./schedules/CycleScheduleBoard";
 import LoginForm from "./LoginForm";
 import StudentRegistrationForm from "./StudentRegistrationForm";
 
@@ -16,6 +18,7 @@ export default function PublicPortalLanding() {
     courses: [],
     cycles: [],
     sections: [],
+    schedules: [],
     campuses: [],
     virtualCourses: [],
     virtualUnits: [],
@@ -188,31 +191,39 @@ export default function PublicPortalLanding() {
             </div>
           </div>
 
-          <div className="public-hero-stats">
-            <article className="kpi-card">
-              <span className="kpi-label">Cursos virtuales</span>
-              <strong className="kpi-value">
-                {(catalog.virtualCourses || []).length}
-              </strong>
-              <span className="kpi-meta">Con aula y certificado</span>
-            </article>
-            <article className="kpi-card">
-              <span className="kpi-label">Cursos académicos</span>
-              <strong className="kpi-value">{catalog.courses.length}</strong>
-              <span className="kpi-meta">
-                En {catalog.areas.length} áreas curriculares
-              </span>
-            </article>
-            <article className="kpi-card">
-              <span className="kpi-label">Secciones abiertas</span>
-              <strong className="kpi-value">{catalog.sections.length}</strong>
-              <span className="kpi-meta">Mañana, tarde y noche</span>
-            </article>
-            <article className="kpi-card">
-              <span className="kpi-label">Sedes activas</span>
-              <strong className="kpi-value">{catalog.campuses.length}</strong>
-              <span className="kpi-meta">Presencial y virtual</span>
-            </article>
+          <div className="public-hero-visual">
+            <div className="public-hero-artwork">
+              <img
+                src="/images/courses/hero-campus.svg"
+                alt="Campus digital Academia Vercel"
+              />
+            </div>
+            <div className="public-hero-stats">
+              <article className="kpi-card">
+                <span className="kpi-label">Cursos virtuales</span>
+                <strong className="kpi-value">
+                  {(catalog.virtualCourses || []).length}
+                </strong>
+                <span className="kpi-meta">Con aula y certificado</span>
+              </article>
+              <article className="kpi-card">
+                <span className="kpi-label">Cursos académicos</span>
+                <strong className="kpi-value">{catalog.courses.length}</strong>
+                <span className="kpi-meta">
+                  En {catalog.areas.length} áreas curriculares
+                </span>
+              </article>
+              <article className="kpi-card">
+                <span className="kpi-label">Secciones abiertas</span>
+                <strong className="kpi-value">{catalog.sections.length}</strong>
+                <span className="kpi-meta">Con horario publicado</span>
+              </article>
+              <article className="kpi-card">
+                <span className="kpi-label">Sedes activas</span>
+                <strong className="kpi-value">{catalog.campuses.length}</strong>
+                <span className="kpi-meta">Presencial y virtual</span>
+              </article>
+            </div>
           </div>
         </div>
       </section>
@@ -306,7 +317,20 @@ export default function PublicPortalLanding() {
                 );
 
                 return (
-                  <article key={vc.id} className="entity-card">
+                  <article key={vc.id} className="entity-card course-visual-card">
+                    <div className="course-cover-wrap">
+                      <img
+                        src={getCourseImage(vc)}
+                        alt={vc.title}
+                        className="course-cover-img"
+                        loading="lazy"
+                      />
+                      <span className="course-cover-badge">
+                        {vc.is_free
+                          ? "Gratuito"
+                          : `${vc.currency} ${Number(vc.price).toFixed(2)}`}
+                      </span>
+                    </div>
                     <div className="title-with-badge">
                       <span
                         className="area-dot"
@@ -316,13 +340,6 @@ export default function PublicPortalLanding() {
                       />
                       <span className="pill">{vc.category}</span>
                       <span className="chip">{vc.estimated_hours} h</span>
-                      {vc.is_free ? (
-                        <span className="badge badge-active">Gratuito</span>
-                      ) : (
-                        <span className="chip">
-                          {vc.currency} {Number(vc.price).toFixed(2)}
-                        </span>
-                      )}
                     </div>
                     <h4>{vc.title}</h4>
                     <p className="subtitle">{vc.short_description}</p>
@@ -424,7 +441,21 @@ export default function PublicPortalLanding() {
           ) : (
             <div className="public-cards-grid">
               {filteredCourses.map((course) => (
-                <article key={course.id} className="entity-card">
+                <article
+                  key={course.id}
+                  className="entity-card course-visual-card"
+                >
+                  <div className="course-cover-wrap">
+                    <img
+                      src={getCourseImage(course)}
+                      alt={course.name}
+                      className="course-cover-img"
+                      loading="lazy"
+                    />
+                    <span className="course-cover-badge">
+                      {course.weekly_hours} h/sem
+                    </span>
+                  </div>
                   <div className="entity-card-top">
                     <div>
                       <div className="title-with-badge">
@@ -438,7 +469,7 @@ export default function PublicPortalLanding() {
                         <span className="pill">
                           {course.academic_areas?.name || "Curso"}
                         </span>
-                        <span className="chip">{course.weekly_hours} h/sem</span>
+                        <span className="chip">{course.code}</span>
                       </div>
                       <h4>{course.name}</h4>
                       <p className="subtitle">
@@ -513,55 +544,72 @@ export default function PublicPortalLanding() {
           </div>
 
           <div className="public-cards-grid">
-            {filteredSections.map((sec) => (
-              <article key={sec.id} className="entity-card">
-                <div className="entity-card-top">
-                  <div>
-                    <div className="title-with-badge">
-                      <span className="pill">Turno {sec.shift}</span>
-                      <span
-                        className={`badge ${
-                          sec.modality === "virtual"
-                            ? "badge-planned"
-                            : "badge-current"
-                        }`}
-                      >
-                        {sec.modality}
-                      </span>
+            {filteredSections.map((sec) => {
+              const secSchedules = (catalog.schedules || []).filter(
+                (item) => item.section_id === sec.id
+              );
+              return (
+                <article key={sec.id} className="entity-card">
+                  <div className="entity-card-top">
+                    <div>
+                      <div className="title-with-badge">
+                        <span className="pill">Turno {sec.shift}</span>
+                        <span
+                          className={`badge ${
+                            sec.modality === "virtual"
+                              ? "badge-planned"
+                              : "badge-current"
+                          }`}
+                        >
+                          {sec.modality}
+                        </span>
+                      </div>
+                      <h4>{sec.name}</h4>
+                      <p className="subtitle">
+                        {sec.academic_cycles?.name || "Ciclo vigente"} ·{" "}
+                        {sec.campuses?.name || "Modalidad virtual"} · Aforo{" "}
+                        {sec.max_capacity} cupos
+                      </p>
                     </div>
-                    <h4>{sec.name}</h4>
-                    <p className="subtitle">
-                      {sec.academic_cycles?.name || "Ciclo vigente"} ·{" "}
-                      {sec.campuses?.name || "Modalidad virtual"} · Aforo{" "}
-                      {sec.max_capacity} cupos
-                    </p>
                   </div>
-                </div>
-                {sec.notes && <p className="subtitle">{sec.notes}</p>}
-                <div className="row-actions">
-                  <button
-                    type="button"
-                    className="btn-secondary btn-xs"
-                    disabled={!catalog.allowSelfRegistration}
-                    onClick={() =>
-                      jumpToEnroll(
-                        {
-                          program:
-                            catalog.courses[0]?.name ||
-                            "Desarrollo Web Full Stack",
-                          cycleId: sec.cycle_id,
-                          sectionId: sec.id,
-                          label: `Sección seleccionada: ${sec.name} (${sec.shift} · ${sec.modality})`,
-                        },
-                        "register"
-                      )
-                    }
-                  >
-                    Preinscribirme en esta sección
-                  </button>
-                </div>
-              </article>
-            ))}
+                  {sec.notes && <p className="subtitle">{sec.notes}</p>}
+
+                  <div className="section-schedule-box">
+                    <span className="section-schedule-title">
+                      Horario semanal del ciclo
+                    </span>
+                    <CycleScheduleBoard
+                      compact
+                      schedules={secSchedules}
+                      emptyMessage="Horario por confirmar."
+                    />
+                  </div>
+
+                  <div className="row-actions">
+                    <button
+                      type="button"
+                      className="btn-secondary btn-xs"
+                      disabled={!catalog.allowSelfRegistration}
+                      onClick={() =>
+                        jumpToEnroll(
+                          {
+                            program:
+                              catalog.courses[0]?.name ||
+                              "Desarrollo Web Full Stack",
+                            cycleId: sec.cycle_id,
+                            sectionId: sec.id,
+                            label: `Sección seleccionada: ${sec.name} (${sec.shift} · ${sec.modality})`,
+                          },
+                          "register"
+                        )
+                      }
+                    >
+                      Preinscribirme en esta sección
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
             {filteredSections.length === 0 && (
               <p className="subtitle">
                 No hay secciones disponibles con los filtros actuales.
@@ -739,6 +787,7 @@ export default function PublicPortalLanding() {
                 <StudentRegistrationForm
                   courses={catalog.courses}
                   sections={catalog.sections}
+                  schedules={catalog.schedules || []}
                   virtualCourses={catalog.virtualCourses || []}
                   preselection={preselection}
                 />
@@ -798,6 +847,14 @@ export default function PublicPortalLanding() {
               >
                 Cerrar
               </button>
+            </div>
+
+            <div className="course-cover-wrap" style={{ marginBottom: "0.9rem" }}>
+              <img
+                src={getCourseImage(previewVirtualCourse)}
+                alt={previewVirtualCourse.title}
+                className="course-cover-img"
+              />
             </div>
 
             <p className="subtitle">{previewVirtualCourse.short_description}</p>

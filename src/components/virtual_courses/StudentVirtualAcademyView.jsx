@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { getCourseImage } from "../../services/publicPortalService";
 import {
   VIRTUAL_LEVEL_OPTIONS,
   VIRTUAL_PAYMENT_METHOD_OPTIONS,
@@ -338,18 +339,27 @@ export default function StudentVirtualAcademyView({ studentId }) {
                       ?.label || course.level;
 
                   return (
-                    <article key={course.id} className="entity-card">
+                    <article
+                      key={course.id}
+                      className="entity-card course-visual-card"
+                    >
+                      <div className="course-cover-wrap">
+                        <img
+                          src={getCourseImage(course)}
+                          alt={course.title}
+                          className="course-cover-img"
+                          loading="lazy"
+                        />
+                        <span className="course-cover-badge">
+                          {course.is_free
+                            ? "Gratuito"
+                            : `${course.currency} ${Number(course.price).toFixed(2)}`}
+                        </span>
+                      </div>
                       <div className="title-with-badge">
                         <span className="pill">{course.category}</span>
                         <span className="chip">{levelLabel}</span>
                         <span className="chip">{course.estimated_hours} h</span>
-                        {course.is_free ? (
-                          <span className="badge badge-active">Gratuito</span>
-                        ) : (
-                          <span className="chip">
-                            {course.currency} {Number(course.price).toFixed(2)}
-                          </span>
-                        )}
                       </div>
                       <h4>{course.title}</h4>
                       <p className="subtitle">{course.short_description}</p>
