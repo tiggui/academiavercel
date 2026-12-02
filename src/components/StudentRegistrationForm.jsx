@@ -3,6 +3,7 @@ import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 import {
   PROGRAM_OPTIONS,
   registerStudent,
+  resendConfirmationEmail,
   validateStudentRegistration,
 } from "../services/studentAuth";
 
@@ -32,6 +33,11 @@ export default function StudentRegistrationForm({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [registrationResult, setRegistrationResult] = useState(null);
+  const [resendState, setResendState] = useState({
+    loading: false,
+    message: "",
+    error: "",
+  });
 
   const courseOptions = useMemo(() => {
     const names = new Set(PROGRAM_OPTIONS);
@@ -111,6 +117,25 @@ export default function StudentRegistrationForm({
     setRegistrationResult(null);
     setSubmitError("");
     setFieldErrors({});
+    setResendState({ loading: false, message: "", error: "" });
+  }
+
+  async function handleResendConfirmation(email) {
+    setResendState({ loading: true, message: "", error: "" });
+    try {
+      await resendConfirmationEmail(email);
+      setResendState({
+        loading: false,
+        message: "Correo de confirmación reenviado al sitio actual.",
+        error: "",
+      });
+    } catch (err) {
+      setResendState({
+        loading: false,
+        message: "",
+        error: err.message,
+      });
+    }
   }
 
   if (registrationResult) {
@@ -123,9 +148,16 @@ export default function StudentRegistrationForm({
         <h2>Bienvenido/a, {studentData.full_name}</h2>
         <p className="subtitle">
           {needsEmailConfirmation
-            ? "Tu cuenta de estudiante fue creada. Revisa tu bandeja de entrada para confirmar tu correo electrónico y activar el acceso."
+            ? "Tu cuenta de estudiante fue creada. Revisa tu bandeja de entrada para confirmar tu correo electrónico y volver automáticamente al sitio."
             : "Tu cuenta de estudiante fue creada y tu sesión ya está activa."}
         </p>
+
+        {resendState.message && (
+          <div className="alert alert-success">{resendState.message}</div>
+        )}
+        {resendState.error && (
+          <div className="alert alert-error">{resendState.error}</div>
+        )}
 
         <dl className="summary-list">
           <div>
@@ -159,13 +191,27 @@ export default function StudentRegistrationForm({
           )}
         </dl>
 
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={handleResetFlow}
-        >
-          Registrar otro estudiante
-        </button>
+        <div className="row-actions">
+          {needsEmailConfirmation && (
+            <button
+              type="button"
+              className="btn-primary btn-compact"
+              disabled={resendState.loading}
+              onClick={() => handleResendConfirmation(studentData.email)}
+            >
+              {resendState.loading
+                ? "Reenviando..."
+                : "Reenviar correo de confirmación"}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={handleResetFlow}
+          >
+            Registrar otro estudiante
+          </button>
+        </div>
       </section>
     );
   }

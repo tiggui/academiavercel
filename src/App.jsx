@@ -88,6 +88,14 @@ export default function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!mounted) return;
+      if (
+        nextSession &&
+        typeof window !== "undefined" &&
+        (window.location.search.includes("code=") ||
+          window.location.hash.includes("access_token="))
+      ) {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
       setSession(nextSession);
       setLoadingAuth(true);
       loadUserContext(nextSession?.user?.id || null);

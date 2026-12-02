@@ -1,4 +1,8 @@
-import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import {
+  getAuthRedirectUrl,
+  isSupabaseConfigured,
+  supabase,
+} from "../lib/supabaseClient";
 
 export const PROGRAM_OPTIONS = [
   "Desarrollo Web Full Stack",
@@ -109,6 +113,7 @@ export async function registerStudent(formValues) {
     password: formValues.password,
     options: {
       data: metadata,
+      emailRedirectTo: getAuthRedirectUrl(),
     },
   });
 
@@ -130,4 +135,27 @@ export async function registerStudent(formValues) {
       ...metadata,
     },
   };
+}
+
+/**
+ * Reenvía el correo de confirmación usando la URL pública actual como destino.
+ */
+export async function resendConfirmationEmail(email) {
+  if (!isSupabaseConfigured || !supabase) {
+    throw new Error("Supabase no está configurado.");
+  }
+  const normalized = String(email || "").trim().toLowerCase();
+  if (!normalized) {
+    throw new Error("Correo electrónico inválido.");
+  }
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: normalized,
+    options: {
+      emailRedirectTo: getAuthRedirectUrl(),
+    },
+  });
+  if (error) {
+    throw new Error(mapSupabaseAuthError(error));
+  }
 }

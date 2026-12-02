@@ -1,5 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
-import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
+import {
+  getAuthRedirectUrl,
+  isSupabaseConfigured,
+  supabase,
+} from "../lib/supabaseClient";
 import { mapSupabaseAuthError } from "./studentAuth";
 
 /**
@@ -162,7 +166,7 @@ export async function requestPasswordReset(email) {
     throw new Error("Ingresa tu correo electrónico para recuperar el acceso.");
   }
   const { error } = await supabase.auth.resetPasswordForEmail(normalized, {
-    redirectTo: window.location.origin,
+    redirectTo: getAuthRedirectUrl(),
   });
   if (error) {
     throw new Error(error.message);
