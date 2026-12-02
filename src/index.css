@@ -33,3 +33,24 @@ code {
   padding: 0.1rem 0.35rem;
   border-radius: 4px;
 }
+
+
+:root[data-theme="light"] {
+  color: #0f172a;
+  background-color: #f8fafc;
+}
+
+:root[data-theme="light"] body {
+  background: radial-gradient(
+      circle at top,
+      rgba(37, 99, 235, 0.08),
+      transparent 45%
+    ),
+    #f8fafc;
+  color: #0f172a;
+}
+
+:root[data-theme="light"] code {
+  background: rgba(15, 23, 42, 0.07);
+  color: #1e293b;
+}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { signOut, updateOwnProfile } from "../services/authService";
+import ThemeToggleButton from "./ThemeToggleButton";
 import { PROGRAM_OPTIONS } from "../services/studentAuth";
 import {
   STUDENT_STATUS_OPTIONS,
@@ -346,6 +347,7 @@ export default function StudentPortal({ context, onProfileUpdated }) {
             <p className="subtitle">{activeItem?.description}</p>
           </div>
           <div className="row-actions">
+            <ThemeToggleButton />
             <span className="pill">
               {studentRecord?.student_code || profile.roles?.name || "Estudiante"}
             </span>

@@ -2460,3 +2460,216 @@
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   Modo Claro Global ([data-theme="light"]) para Formularios y Portales
+   ========================================================================== */
+
+:root[data-theme="light"] .card,
+:root[data-theme="light"] .panel,
+:root[data-theme="light"] .entity-card,
+:root[data-theme="light"] .kpi-card,
+:root[data-theme="light"] .modal-card,
+:root[data-theme="light"] .settings-group,
+:root[data-theme="light"] .permission-group,
+:root[data-theme="light"] .role-item,
+:root[data-theme="light"] .student-quick-card {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #0f172a;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+}
+
+:root[data-theme="light"] .admin-sidebar {
+  background: #ffffff;
+  border-right-color: #e2e8f0;
+}
+
+:root[data-theme="light"] .admin-brand h2,
+:root[data-theme="light"] .card h1,
+:root[data-theme="light"] .card h2,
+:root[data-theme="light"] .admin-topbar h1,
+:root[data-theme="light"] .panel-header h3,
+:root[data-theme="light"] .entity-card h4,
+:root[data-theme="light"] .kpi-value,
+:root[data-theme="light"] .student-welcome-banner h2,
+:root[data-theme="light"] .student-quick-card strong,
+:root[data-theme="light"] .student-identity-meta strong,
+:root[data-theme="light"] .summary-list dd {
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .subtitle,
+:root[data-theme="light"] .kpi-label,
+:root[data-theme="light"] .admin-brand p,
+:root[data-theme="light"] .admin-nav-heading,
+:root[data-theme="light"] .cell-sub,
+:root[data-theme="light"] .summary-list dt,
+:root[data-theme="light"] .student-quick-card span,
+:root[data-theme="light"] .student-identity-meta span {
+  color: #64748b;
+}
+
+:root[data-theme="light"] .eyebrow {
+  color: #2563eb;
+}
+
+:root[data-theme="light"] .admin-nav-btn {
+  color: #334155;
+}
+
+:root[data-theme="light"] .admin-nav-btn:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .admin-nav-btn.is-active {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .auth-tabs,
+:root[data-theme="light"] .summary-list,
+:root[data-theme="light"] .section-schedule-box,
+:root[data-theme="light"] .schedule-preview-box,
+:root[data-theme="light"] .list-row-card,
+:root[data-theme="light"] .breakdown-row,
+:root[data-theme="light"] .student-identity-card,
+:root[data-theme="light"] .lesson-reading-box {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .auth-tab {
+  color: #64748b;
+}
+
+:root[data-theme="light"] .auth-tab.is-active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .subtab-btn {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #334155;
+}
+
+:root[data-theme="light"] .subtab-btn.is-active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+:root[data-theme="light"] .field label,
+:root[data-theme="light"] .form-grid label,
+:root[data-theme="light"] .checkbox-label,
+:root[data-theme="light"] .checkbox-inline {
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .field input,
+:root[data-theme="light"] .field select,
+:root[data-theme="light"] .field textarea,
+:root[data-theme="light"] .toolbar-filters input,
+:root[data-theme="light"] .toolbar-filters select,
+:root[data-theme="light"] .setting-control input,
+:root[data-theme="light"] .verify-cert-form input,
+:root[data-theme="light"] .form-grid input,
+:root[data-theme="light"] .form-grid select,
+:root[data-theme="light"] .form-grid textarea {
+  background: #ffffff;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .btn-secondary {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+}
+
+:root[data-theme="light"] .btn-secondary:hover:not(:disabled) {
+  background: #e2e8f0;
+}
+
+:root[data-theme="light"] .chip,
+:root[data-theme="light"] .schedule-slot-chip {
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .pill {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1d4ed8;
+}
+
+:root[data-theme="light"] .badge-active {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+:root[data-theme="light"] .badge-pending,
+:root[data-theme="light"] .badge-current {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+:root[data-theme="light"] .badge-planned {
+  background: #dbeafe;
+  border-color: #93c5fd;
+  color: #1e40af;
+}
+
+:root[data-theme="light"] .badge-danger {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}
+
+:root[data-theme="light"] .student-welcome-banner {
+  background: linear-gradient(135deg, #eff6ff, #f0fdf4);
+  border-color: #bfdbfe;
+}
+
+:root[data-theme="light"] .data-table th {
+  background: #f8fafc;
+  color: #475569;
+  border-bottom-color: #e2e8f0;
+}
+
+:root[data-theme="light"] .data-table td {
+  border-bottom-color: #e2e8f0;
+  color: #1e293b;
+}
+
+:root[data-theme="light"] .alert-info {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+
+:root[data-theme="light"] .alert-success {
+  background: #dcfce7;
+  border-color: #86efac;
+  color: #166534;
+}
+
+:root[data-theme="light"] .alert-warning {
+  background: #fef3c7;
+  border-color: #fcd34d;
+  color: #92400e;
+}
+
+:root[data-theme="light"] .alert-error {
+  background: #fee2e2;
+  border-color: #fca5a5;
+  color: #991b1b;
+}

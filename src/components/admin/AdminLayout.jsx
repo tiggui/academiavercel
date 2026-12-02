@@ -1,4 +1,5 @@
 import { signOut } from "../../services/authService";
+import ThemeToggleButton from "../ThemeToggleButton";
 
 export const ADMIN_NAV_GROUPS = [
   {
@@ -312,6 +313,9 @@ export default function AdminLayout({
             <span className="eyebrow">{activeGroup?.moduleLabel}</span>
             <h1>{activeItem?.label}</h1>
             <p className="subtitle">{activeItem?.description}</p>
+          </div>
+          <div className="row-actions">
+            <ThemeToggleButton />
           </div>
         </header>
 

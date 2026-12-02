@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchClassrooms } from "../../services/adminService";
 import { signOut } from "../../services/authService";
+import ThemeToggleButton from "../ThemeToggleButton";
 import {
   DAYS_OF_WEEK,
   computeWorkloadSummary,
@@ -63,13 +64,16 @@ export default function TeacherPortal({ context }) {
                 {teacher?.specialty || "Docente"} · {profile.email}
               </p>
             </div>
-            <button
-              type="button"
-              className="btn-secondary btn-compact"
-              onClick={signOut}
-            >
-              Cerrar sesión
-            </button>
+            <div className="row-actions">
+              <ThemeToggleButton />
+              <button
+                type="button"
+                className="btn-secondary btn-compact"
+                onClick={signOut}
+              >
+                Cerrar sesión
+              </button>
+            </div>
           </header>
 
           {error && <div className="alert alert-error">{error}</div>}

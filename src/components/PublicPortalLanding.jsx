@@ -8,6 +8,7 @@ import { getVideoEmbedUrl } from "../services/virtualCoursesService";
 import CycleScheduleBoard from "./schedules/CycleScheduleBoard";
 import LoginForm from "./LoginForm";
 import StudentRegistrationForm from "./StudentRegistrationForm";
+import ThemeToggleButton from "./ThemeToggleButton";
 import LandingIcon, { BrandMark } from "./public/LandingIcons";
 import "./public/publicPortal.css";
 
@@ -146,6 +147,7 @@ export default function PublicPortalLanding() {
           </nav>
 
           <div className="lp-nav-actions">
+            <ThemeToggleButton />
             <button
               type="button"
               className="btn-secondary btn-xs"
@@ -190,17 +192,20 @@ export default function PublicPortalLanding() {
           <a href="#sedes" onClick={() => setMobileMenuOpen(false)}>
             Sedes
           </a>
-          <button
-            type="button"
-            className="btn-secondary btn-xs"
-            onClick={() => jumpToAuth(null, "login")}
-          >
-            Iniciar sesión
-          </button>
+          <div className="row-actions">
+            <ThemeToggleButton />
+            <button
+              type="button"
+              className="btn-secondary btn-xs"
+              onClick={() => jumpToAuth(null, "login")}
+            >
+              Iniciar sesión
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* BLOQUE PRINCIPAL: Presentación + Registro / Inicio de Sesión al principio */}
+      {/* BLOQUE PRINCIPAL DESPEJADO: Propuesta breve + Registro / Inicio de Sesión */}
       <section id="acceso" ref={authSectionRef} className="lp-hero">
         <div className="lp-container lp-hero-grid">
           <div className="lp-hero-left">
@@ -210,84 +215,42 @@ export default function PublicPortalLanding() {
             </span>
 
             <h1 className="lp-hero-title">
-              Prepárate, elige tu ciclo y estudia en{" "}
+              Prepárate e inscríbete en{" "}
               <span>{catalog.academyName}</span>
             </h1>
 
             <p className="lp-hero-lead">
-              Regístrate en segundos, elige tu ciclo y turno con horario
-              publicado, explora cursos virtuales certificados y accede desde un
-              solo campus a clases Meet/Zoom, simulacros y calificaciones.
+              Elige tu ciclo y horario desde el inicio, o explora nuestros
+              cursos virtuales certificados con aula interactiva y clases en
+              vivo.
             </p>
-
-            <ul className="lp-feature-list">
-              <li>
-                <LandingIcon
-                  name="calendar"
-                  size={17}
-                  className="lp-feature-icon"
-                />
-                <span>Preinscripción directa por ciclo y horario</span>
-              </li>
-              <li>
-                <LandingIcon
-                  name="monitor"
-                  size={17}
-                  className="lp-feature-icon"
-                />
-                <span>Cursos virtuales con video, PDF y evaluaciones</span>
-              </li>
-              <li>
-                <LandingIcon
-                  name="video"
-                  size={17}
-                  className="lp-feature-icon"
-                />
-                <span>Clases en vivo integradas por Meet y Zoom</span>
-              </li>
-              <li>
-                <LandingIcon
-                  name="award"
-                  size={17}
-                  className="lp-feature-icon"
-                />
-                <span>Certificados digitales verificables en línea</span>
-              </li>
-            </ul>
-
-            <div className="lp-hero-kpis">
-              <article className="lp-kpi">
-                <span>Ciclos vigentes</span>
-                <strong>{catalog.cycles.length}</strong>
-              </article>
-              <article className="lp-kpi">
-                <span>Cursos virtuales</span>
-                <strong>{(catalog.virtualCourses || []).length}</strong>
-              </article>
-              <article className="lp-kpi">
-                <span>Asignaturas</span>
-                <strong>{catalog.courses.length}</strong>
-              </article>
-              <article className="lp-kpi">
-                <span>Secciones</span>
-                <strong>{catalog.sections.length}</strong>
-              </article>
-            </div>
 
             <div className="lp-hero-ctas">
               <a href="#cursos-virtuales" className="btn-primary btn-link-btn">
-                Explorar cursos virtuales
+                Explorar cursos
               </a>
               <a href="#secciones" className="btn-secondary btn-link-btn">
                 Ver ciclos y horarios
               </a>
             </div>
 
-            <div className="lp-hero-artwork-frame">
-              <img
-                src="/images/courses/hero-campus.svg"
-                alt="Campus digital Academia Vercel"
-              />
+            <div className="lp-hero-metrics-inline">
+              <div>
+                <strong>{catalog.cycles.length}</strong>
+                <span>Ciclos vigentes</span>
+              </div>
+              <div>
+                <strong>{(catalog.virtualCourses || []).length}</strong>
+                <span>Cursos virtuales</span>
+              </div>
+              <div>
+                <strong>{catalog.sections.length}</strong>
+                <span>Secciones con horario</span>
+              </div>
+              <div>
+                <strong>{catalog.campuses.length}</strong>
+                <span>Sedes activas</span>
+              </div>
             </div>
           </div>
 
