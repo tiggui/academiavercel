@@ -429,6 +429,10 @@
 }
 
 .admin-nav-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   text-align: left;
   background: transparent;
   border: 1px solid transparent;
@@ -484,6 +488,11 @@
 }
 
 .admin-topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  flex-wrap: wrap;
   margin-bottom: 1.5rem;
 }
 
@@ -1987,5 +1996,150 @@
     box-shadow: none;
     border: none;
     max-width: 100%;
+  }
+}
+
+
+/* ==========================================================================
+   Campus Virtual del Estudiante (Sidebar + Dashboard)
+   ========================================================================== */
+
+.student-identity-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: #17171d;
+  border: 1px solid #26262f;
+}
+
+.student-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #4f46e5);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.92rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.student-identity-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+
+.student-identity-meta strong {
+  font-size: 0.86rem;
+  color: #fafafa;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.student-identity-meta span {
+  font-size: 0.75rem;
+  color: #a1a1aa;
+}
+
+.nav-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: rgba(59, 130, 246, 0.2);
+  border: 1px solid rgba(59, 130, 246, 0.4);
+  color: #93c5fd;
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.student-welcome-banner {
+  background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(15, 23, 42, 0.85));
+  border: 1px solid rgba(59, 130, 246, 0.35);
+  border-radius: 16px;
+  padding: 1.35rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.student-welcome-banner h2 {
+  margin: 0.25rem 0;
+  font-size: 1.55rem;
+  color: #fafafa;
+}
+
+.student-quick-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.student-quick-card {
+  text-align: left;
+  background: #18181d;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  padding: 0.95rem 1rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.student-quick-card:hover {
+  border-color: #3b82f6;
+  transform: translateY(-1px);
+}
+
+.student-quick-card strong {
+  color: #fafafa;
+  font-size: 0.92rem;
+}
+
+.student-quick-card span {
+  color: #a1a1aa;
+  font-size: 0.8rem;
+}
+
+.student-mobile-nav,
+.mobile-only-signout {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .student-quick-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .student-mobile-nav {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  .mobile-only-signout {
+    display: inline-flex;
+  }
+}
+
+@media (max-width: 600px) {
+  .student-quick-grid {
+    grid-template-columns: 1fr;
   }
 }

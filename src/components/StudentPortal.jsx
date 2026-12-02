@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { signOut, updateOwnProfile } from "../services/authService";
 import { PROGRAM_OPTIONS } from "../services/studentAuth";
 import {
@@ -6,6 +6,12 @@ import {
   fetchStudentFullProfile,
 } from "../services/studentManagementService";
 import { fetchStudentOwnAttendance } from "../services/attendanceService";
+import { fetchStudentVirtualAcademyBundle } from "../services/virtualCoursesService";
+import { fetchStudentLmsBundle } from "../services/lmsService";
+import { fetchStudentVirtualSessions } from "../services/virtualClassService";
+import { fetchStudentExamsBundle } from "../services/examBankService";
+import { fetchTreasuryBundle } from "../services/treasuryService";
+import StudentOverviewTab from "./students/StudentOverviewTab";
 import StudentLmsSection from "./lms/StudentLmsSection";
 import StudentExamsSection from "./exams/StudentExamsSection";
 import StudentPerformanceSection from "./performance/StudentPerformanceSection";
@@ -13,9 +19,91 @@ import StudentPaymentsSection from "./treasury/StudentPaymentsSection";
 import StudentCourseCatalogTab from "./StudentCourseCatalogTab";
 import StudentVirtualAcademyView from "./virtual_courses/StudentVirtualAcademyView";
 
+const STUDENT_NAV_GROUPS = [
+  {
+    groupLabel: "Mi Campus",
+    studentOnly: false,
+    items: [
+      {
+        id: "overview",
+        label: "Inicio y resumen",
+        description:
+          "Vista general de tus cursos activos, clases en vivo, tareas y estado de pagos.",
+        studentOnly: true,
+      },
+      {
+        id: "profile",
+        label: "Mi perfil y matrículas",
+        description:
+          "Tus datos personales, apoderados, historial de matrículas, notas y asistencias.",
+        studentOnly: false,
+      },
+    ],
+  },
+  {
+    groupLabel: "Aprendizaje",
+    studentOnly: true,
+    items: [
+      {
+        id: "virtual_academy",
+        label: "Cursos virtuales",
+        description:
+          "Catálogo virtual, pagos, aula interactiva, seguimiento y certificados.",
+      },
+      {
+        id: "lms",
+        label: "Aula virtual y clases",
+        description:
+          "Materiales de sección, sesiones por Meet/Zoom, tareas y evaluaciones.",
+      },
+      {
+        id: "enroll",
+        label: "Inscribirme en cursos",
+        description:
+          "Explora las áreas curriculares y preinscríbete en nuevas secciones.",
+      },
+    ],
+  },
+  {
+    groupLabel: "Evaluación y Pagos",
+    studentOnly: true,
+    items: [
+      {
+        id: "exams",
+        label: "Simulacros y ranking",
+        description:
+          "Exámenes cronometrados tipo admisión, resultados y tabla de posiciones.",
+      },
+      {
+        id: "performance",
+        label: "Mi rendimiento",
+        description:
+          "Promedio general, evolución por asignatura y detección de temas débiles.",
+      },
+      {
+        id: "payments",
+        label: "Pagos y deudas",
+        description:
+          "Consulta pensiones, cargos pendientes, descuentos y comprobantes.",
+      },
+    ],
+  },
+];
+
+function getInitials(fullName, email) {
+  const source = (fullName || email || "EST").trim();
+  const parts = source.split(/\s+/).filter(Boolean);
+  if (parts.length >= 2) {
+    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  }
+  return source.slice(0, 2).toUpperCase();
+}
+
 export default function StudentPortal({ context, onProfileUpdated }) {
   const { profile } = context;
-  const [portalTab, setPortalTab] = useState("profile");
+  const isStudent = profile.role_code === "student";
+  const [portalTab, setPortalTab] = useState(isStudent ? "overview" : "profile");
+
   const [form, setForm] = useState({
     fullName: profile.full_name || "",
     phone: profile.phone || "",
@@ -24,19 +112,68 @@ export default function StudentPortal({ context, onProfileUpdated }) {
   });
   const [studentBundle, setStudentBundle] = useState(null);
   const [attendanceRecords, setAttendanceRecords] = useState([]);
+  const [virtualBundle, setVirtualBundle] = useState({
+    courses: [],
+    enrollments: [],
+    payments: [],
+    certificates: [],
+  });
+  const [lmsBundle, setLmsBundle] = useState({
+    materials: [],
+    assessments: [],
+    submissions: [],
+  });
+  const [virtualSessions, setVirtualSessions] = useState([]);
+  const [examBundle, setExamBundle] = useState({ exams: [], myAttempts: [] });
+  const [treasuryBundle, setTreasuryBundle] = useState({
+    charges: [],
+    payments: [],
+  });
+
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
+  const loadStudentData = useCallback(async () => {
+    if (!isStudent) return;
+    const [sData, aData, vData, lData, vsData, exData, trData] =
+      await Promise.all([
+        fetchStudentFullProfile(profile.id).catch(() => null),
+        fetchStudentOwnAttendance(profile.id).catch(() => []),
+        fetchStudentVirtualAcademyBundle(profile.id).catch(() => ({
+          courses: [],
+          enrollments: [],
+          payments: [],
+          certificates: [],
+        })),
+        fetchStudentLmsBundle(profile.id).catch(() => ({
+          materials: [],
+          assessments: [],
+          submissions: [],
+        })),
+        fetchStudentVirtualSessions(profile.id).catch(() => []),
+        fetchStudentExamsBundle(profile.id).catch(() => ({
+          exams: [],
+          myAttempts: [],
+        })),
+        fetchTreasuryBundle(profile.id).catch(() => ({
+          charges: [],
+          payments: [],
+        })),
+      ]);
+
+    if (sData) setStudentBundle(sData);
+    setAttendanceRecords(aData || []);
+    setVirtualBundle(vData);
+    setLmsBundle(lData);
+    setVirtualSessions(vsData || []);
+    setExamBundle(exData);
+    setTreasuryBundle(trData);
+  }, [isStudent, profile.id]);
+
   useEffect(() => {
-    if (profile.role_code !== "student") return;
-    fetchStudentFullProfile(profile.id)
-      .then(setStudentBundle)
-      .catch(() => {});
-    fetchStudentOwnAttendance(profile.id)
-      .then(setAttendanceRecords)
-      .catch(() => {});
-  }, [profile.id, profile.role_code]);
+    loadStudentData();
+  }, [loadStudentData]);
 
   async function handleSave(event) {
     event.preventDefault();
@@ -62,357 +199,466 @@ export default function StudentPortal({ context, onProfileUpdated }) {
     }
   }
 
+  const visibleGroups = useMemo(
+    () =>
+      STUDENT_NAV_GROUPS.filter((g) => isStudent || !g.studentOnly).map(
+        (g) => ({
+          ...g,
+          items: g.items.filter((i) => isStudent || !i.studentOnly),
+        })
+      ),
+    [isStudent]
+  );
+
+  const allVisibleItems = useMemo(
+    () => visibleGroups.flatMap((g) => g.items),
+    [visibleGroups]
+  );
+
+  const activeGroup =
+    visibleGroups.find((g) => g.items.some((i) => i.id === portalTab)) ||
+    visibleGroups[0];
+  const activeItem =
+    allVisibleItems.find((i) => i.id === portalTab) || allVisibleItems[0];
+
+  const attendanceSummary = useMemo(() => {
+    const total = attendanceRecords.length;
+    const present = attendanceRecords.filter(
+      (r) => r.status === "presente"
+    ).length;
+    const late = attendanceRecords.filter(
+      (r) => r.status === "tardanza"
+    ).length;
+    const absent = attendanceRecords.filter((r) => r.status === "falta").length;
+    const justified = attendanceRecords.filter(
+      (r) => r.status === "justificado"
+    ).length;
+    const pct =
+      total > 0 ? Math.round(((present + late + justified) / total) * 100) : 0;
+    return { total, present, late, absent, justified, pct };
+  }, [attendanceRecords]);
+
+  const navBadges = useMemo(() => {
+    const unlockedVirtual = (virtualBundle.enrollments || []).filter(
+      (e) => e.access_granted
+    ).length;
+    const pendingCharges = (treasuryBundle.charges || []).filter((c) =>
+      ["pendiente", "parcial"].includes(c.status)
+    ).length;
+    return {
+      virtual_academy: unlockedVirtual > 0 ? unlockedVirtual : null,
+      payments: pendingCharges > 0 ? pendingCharges : null,
+    };
+  }, [virtualBundle.enrollments, treasuryBundle.charges]);
+
   const studentRecord = studentBundle?.student;
+  const studentStatusLabel = studentRecord
+    ? STUDENT_STATUS_OPTIONS.find((s) => s.value === studentRecord.status)
+        ?.label || studentRecord.status
+    : "Activo";
 
   return (
-    <div className="portal-shell">
-      <div className="portal-wide">
-        <section className="card portal-card-wide">
-          <header className="portal-header">
-            <div>
-              <span className="eyebrow">
-                Academia Vercel · {profile.roles?.name || profile.role_code}
-              </span>
-              <h1>Mi perfil académico</h1>
-              <p className="subtitle">
-                {profile.email}
-                {studentRecord?.student_code
-                  ? ` · Código ${studentRecord.student_code}`
-                  : ""}
-              </p>
-            </div>
-            <div className="row-actions">
-              {studentRecord && (
-                <span className="badge badge-active">
-                  Estado:{" "}
-                  {STUDENT_STATUS_OPTIONS.find(
-                    (s) => s.value === studentRecord.status
-                  )?.label || studentRecord.status}
-                </span>
-              )}
-              <button
-                type="button"
-                className="btn-secondary btn-compact"
-                onClick={signOut}
-              >
-                Cerrar sesión
-              </button>
-            </div>
-          </header>
+    <div className="admin-shell">
+      <aside className="admin-sidebar">
+        <div className="admin-brand">
+          <span className="eyebrow">Academia Vercel</span>
+          <h2>Campus Estudiantil</h2>
+          <p>{profile.program || "Formación Integral"}</p>
+        </div>
 
-          <div className="subtabs" style={{ marginBottom: "1rem" }}>
-              <button
-                type="button"
-                className={`subtab-btn ${
-                  portalTab === "profile" ? "is-active" : ""
-                }`}
-                onClick={() => setPortalTab("profile")}
-              >
-                Mi perfil y matrículas
-              </button>
-              {profile.role_code === "student" && (
-                <>
-                  <button
-                    type="button"
-                    className={`subtab-btn ${
-                      portalTab === "enroll" ? "is-active" : ""
-                    }`}
-                    onClick={() => setPortalTab("enroll")}
-                  >
-                    Inscribirme en cursos
-                  </button>
-                  <button
-                    type="button"
-                    className={`subtab-btn ${
-                      portalTab === "virtual_academy" ? "is-active" : ""
-                    }`}
-                    onClick={() => setPortalTab("virtual_academy")}
-                  >
-                    Cursos Virtuales
-                  </button>
-                  <button
-                    type="button"
-                    className={`subtab-btn ${
-                      portalTab === "lms" ? "is-active" : ""
-                    }`}
-                    onClick={() => setPortalTab("lms")}
-                  >
-                    Aula Virtual (LMS)
-                  </button>
-                <button
-                  type="button"
-                  className={`subtab-btn ${
-                    portalTab === "exams" ? "is-active" : ""
-                  }`}
-                  onClick={() => setPortalTab("exams")}
-                >
-                  Simulacros y Ranking
-                </button>
-                <button
-                  type="button"
-                  className={`subtab-btn ${
-                    portalTab === "performance" ? "is-active" : ""
-                  }`}
-                  onClick={() => setPortalTab("performance")}
-                >
-                  Mi rendimiento
-                </button>
-                <button
-                  type="button"
-                  className={`subtab-btn ${
-                    portalTab === "payments" ? "is-active" : ""
-                  }`}
-                  onClick={() => setPortalTab("payments")}
-                >
-                  Pagos y deudas
-                </button>
-              </>
-            )}
+        <div className="student-identity-card">
+          <div className="student-avatar">
+            {getInitials(profile.full_name, profile.email)}
           </div>
+          <div className="student-identity-meta">
+            <strong>{profile.full_name || "Estudiante"}</strong>
+            <span>
+              {studentRecord?.student_code || profile.roles?.name || "Estudiante"}
+            </span>
+          </div>
+          <span className="badge badge-active">{studentStatusLabel}</span>
+        </div>
+
+        <nav className="admin-nav" aria-label="Navegación estudiantil">
+          {visibleGroups.map((group) => (
+            <div key={group.groupLabel} className="admin-nav-group">
+              <span className="admin-nav-heading">{group.groupLabel}</span>
+              {group.items.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className={`admin-nav-btn ${
+                    portalTab === item.id ? "is-active" : ""
+                  }`}
+                  onClick={() => setPortalTab(item.id)}
+                >
+                  <span>{item.label}</span>
+                  {navBadges[item.id] ? (
+                    <span className="nav-count-badge">{navBadges[item.id]}</span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+
+        <div className="admin-user-box">
+          <div className="admin-user-meta">
+            <strong>{profile.email}</strong>
+            <span>{profile.roles?.name || profile.role_code}</span>
+          </div>
+          <button
+            type="button"
+            className="btn-secondary btn-compact"
+            onClick={signOut}
+          >
+            Cerrar sesión
+          </button>
+        </div>
+      </aside>
+
+      <div className="admin-main">
+        <header className="admin-topbar">
+          <div>
+            <span className="eyebrow">{activeGroup?.groupLabel}</span>
+            <h1>{activeItem?.label}</h1>
+            <p className="subtitle">{activeItem?.description}</p>
+          </div>
+          <div className="row-actions">
+            <span className="pill">
+              {studentRecord?.student_code || profile.roles?.name || "Estudiante"}
+            </span>
+            <button
+              type="button"
+              className="btn-secondary btn-compact mobile-only-signout"
+              onClick={signOut}
+            >
+              Cerrar sesión
+            </button>
+          </div>
+        </header>
+
+        <div className="student-mobile-nav" role="tablist">
+          {allVisibleItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              className={`subtab-btn ${
+                portalTab === item.id ? "is-active" : ""
+              }`}
+              onClick={() => setPortalTab(item.id)}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="admin-content">
+          {portalTab === "overview" && isStudent && (
+            <StudentOverviewTab
+              profile={profile}
+              studentBundle={studentBundle}
+              attendanceRecords={attendanceRecords}
+              virtualBundle={virtualBundle}
+              lmsBundle={lmsBundle}
+              virtualSessions={virtualSessions}
+              examBundle={examBundle}
+              treasuryBundle={treasuryBundle}
+              onNavigate={setPortalTab}
+            />
+          )}
+
+          {portalTab === "enroll" && isStudent && (
+            <StudentCourseCatalogTab
+              studentId={profile.id}
+              existingEnrollments={studentBundle?.enrollments || []}
+              onEnrolled={loadStudentData}
+            />
+          )}
+
+          {portalTab === "virtual_academy" && isStudent && (
+            <StudentVirtualAcademyView studentId={profile.id} />
+          )}
+
+          {portalTab === "lms" && isStudent && (
+            <StudentLmsSection studentId={profile.id} />
+          )}
+
+          {portalTab === "exams" && isStudent && (
+            <StudentExamsSection studentId={profile.id} />
+          )}
+
+          {portalTab === "performance" && isStudent && (
+            <StudentPerformanceSection studentId={profile.id} />
+          )}
+
+          {portalTab === "payments" && isStudent && (
+            <StudentPaymentsSection studentId={profile.id} />
+          )}
 
           {portalTab === "profile" && (
-            <>
-              <div className="alert alert-info">
-                Tu cuenta tiene rol{" "}
-                <strong>{profile.roles?.name || profile.role_code}</strong>. Los
-                módulos de administración están restringidos a dirección,
-                administración o coordinación.
-                <details className="sql-hint">
-                  <summary>¿Eres el administrador inicial?</summary>
-                  <p>
-                    Para habilitar este usuario como administrador en Supabase,
-                    ejecuta en el SQL Editor:
-                  </p>
-                  <code>
-                    {`update public.user_profiles set role_code = 'admin' where email = '${profile.email}';`}
-                  </code>
-                </details>
-              </div>
-
-              {message && <div className="alert alert-success">{message}</div>}
-              {error && <div className="alert alert-error">{error}</div>}
-
-              <form className="registration-form" onSubmit={handleSave}>
-                <div className="field">
-                  <label htmlFor="portalName">Nombre completo</label>
-                  <input
-                    id="portalName"
-                    type="text"
-                    value={form.fullName}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, fullName: e.target.value }))
-                    }
-                  />
-                </div>
-
-                <div className="field-row">
-                  <div className="field">
-                    <label htmlFor="portalPhone">Teléfono</label>
-                    <input
-                      id="portalPhone"
-                      type="text"
-                      value={form.phone}
-                      onChange={(e) =>
-                        setForm((p) => ({ ...p, phone: e.target.value }))
-                      }
-                    />
+            <div className="admin-stack">
+              <section className="panel">
+                <div className="panel-header">
+                  <div>
+                    <h3>Mis datos personales</h3>
+                    <p className="subtitle">
+                      Mantén actualizados tu teléfono, documento y programa
+                      académico.
+                    </p>
                   </div>
-                  <div className="field">
-                    <label htmlFor="portalDoc">Documento</label>
-                    <input
-                      id="portalDoc"
-                      type="text"
-                      value={form.documentId}
-                      onChange={(e) =>
-                        setForm((p) => ({ ...p, documentId: e.target.value }))
-                      }
-                    />
+                  <span className="badge badge-active">
+                    Estado: {studentStatusLabel}
+                  </span>
+                </div>
+
+                {message && <div className="alert alert-success">{message}</div>}
+                {error && <div className="alert alert-error">{error}</div>}
+
+                <form className="registration-form" onSubmit={handleSave}>
+                  <div className="field-row">
+                    <div className="field">
+                      <label htmlFor="portalName">Nombre completo</label>
+                      <input
+                        id="portalName"
+                        type="text"
+                        value={form.fullName}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, fullName: e.target.value }))
+                        }
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="portalEmail">Correo registrado</label>
+                      <input
+                        id="portalEmail"
+                        type="email"
+                        value={profile.email}
+                        disabled
+                      />
+                    </div>
                   </div>
-                </div>
 
-                <div className="field">
-                  <label htmlFor="portalProgram">Programa</label>
-                  <select
-                    id="portalProgram"
-                    value={form.program}
-                    onChange={(e) =>
-                      setForm((p) => ({ ...p, program: e.target.value }))
-                    }
-                  >
-                    {PROGRAM_OPTIONS.map((item) => (
-                      <option key={item} value={item}>
-                        {item}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                  <div className="field-row">
+                    <div className="field">
+                      <label htmlFor="portalPhone">Teléfono</label>
+                      <input
+                        id="portalPhone"
+                        type="text"
+                        value={form.phone}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, phone: e.target.value }))
+                        }
+                      />
+                    </div>
+                    <div className="field">
+                      <label htmlFor="portalDoc">Documento de identidad</label>
+                      <input
+                        id="portalDoc"
+                        type="text"
+                        value={form.documentId}
+                        onChange={(e) =>
+                          setForm((p) => ({ ...p, documentId: e.target.value }))
+                        }
+                      />
+                    </div>
+                  </div>
 
-                <button type="submit" className="btn-primary" disabled={saving}>
-                  {saving ? "Guardando..." : "Guardar cambios"}
-                </button>
-              </form>
-            </>
+                  <div className="field">
+                    <label htmlFor="portalProgram">Programa académico</label>
+                    <select
+                      id="portalProgram"
+                      value={form.program}
+                      onChange={(e) =>
+                        setForm((p) => ({ ...p, program: e.target.value }))
+                      }
+                    >
+                      {PROGRAM_OPTIONS.map((item) => (
+                        <option key={item} value={item}>
+                          {item}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="modal-actions">
+                    <button
+                      type="submit"
+                      className="btn-primary btn-compact"
+                      disabled={saving}
+                    >
+                      {saving ? "Guardando..." : "Guardar cambios"}
+                    </button>
+                  </div>
+                </form>
+              </section>
+
+              {studentBundle && (
+                <div className="portal-grid">
+                  <section className="panel">
+                    <h3>Apoderados registrados</h3>
+                    <div className="breakdown-list">
+                      {studentBundle.guardians.map((g) => (
+                        <div key={g.id} className="breakdown-row">
+                          <div>
+                            <strong>{g.full_name}</strong>
+                            <div className="cell-sub">
+                              {g.relationship} · {g.phone}
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                      {studentBundle.guardians.length === 0 && (
+                        <p className="subtitle">
+                          Sin apoderados registrados aún.
+                        </p>
+                      )}
+                    </div>
+                  </section>
+
+                  <section className="panel">
+                    <h3>Historial de matrículas</h3>
+                    <div className="breakdown-list">
+                      {studentBundle.enrollments.map((enr) => (
+                        <div key={enr.id} className="breakdown-row">
+                          <div>
+                            <strong>
+                              {enr.enrollment_code
+                                ? `${enr.enrollment_code} · `
+                                : ""}
+                              {enr.program}
+                            </strong>
+                            <div className="cell-sub">
+                              {enr.academic_cycles?.name ||
+                                enr.academic_periods?.code ||
+                                "Sin periodo"}{" "}
+                              · {enr.modality} · {enr.enrollment_status}
+                            </div>
+                          </div>
+                          <span className="pill">{enr.tuition_status}</span>
+                        </div>
+                      ))}
+                      {studentBundle.enrollments.length === 0 && (
+                        <p className="subtitle">
+                          Sin matrículas registradas aún.
+                        </p>
+                      )}
+                    </div>
+                  </section>
+
+                  <section className="panel portal-span-2">
+                    <h3>Historial académico</h3>
+                    <div className="table-wrap">
+                      <table className="data-table">
+                        <thead>
+                          <tr>
+                            <th>Periodo</th>
+                            <th>Asignatura</th>
+                            <th>Nota</th>
+                            <th>Resultado</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {studentBundle.academicRecords.map((rec) => (
+                            <tr key={rec.id}>
+                              <td>
+                                <code>{rec.period_label}</code>
+                              </td>
+                              <td>{rec.subject_name}</td>
+                              <td>{rec.final_grade ?? "—"}</td>
+                              <td>
+                                <span className="pill">
+                                  {rec.result_status}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                          {studentBundle.academicRecords.length === 0 && (
+                            <tr>
+                              <td colSpan={4} className="empty-cell">
+                                Sin notas históricas registradas aún.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+
+                  <section className="panel portal-span-2">
+                    <div className="panel-header">
+                      <div>
+                        <h3>Mi registro de asistencia y tardanzas</h3>
+                        <p className="subtitle">
+                          Resumen de asistencias acumuladas en tus secciones.
+                        </p>
+                      </div>
+                      {attendanceSummary.total > 0 && (
+                        <div className="chips-wrap">
+                          <span className="badge badge-active">
+                            {attendanceSummary.pct}% asistencia
+                          </span>
+                          <span className="chip">
+                            Presentes: {attendanceSummary.present}
+                          </span>
+                          <span className="chip">
+                            Tardanzas: {attendanceSummary.late}
+                          </span>
+                          <span className="chip">
+                            Faltas: {attendanceSummary.absent}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="table-wrap">
+                      <table className="data-table">
+                        <thead>
+                          <tr>
+                            <th>Fecha</th>
+                            <th>Curso / Sección</th>
+                            <th>Estado</th>
+                            <th>Tardanza / Justificación</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {attendanceRecords.map((att) => (
+                            <tr key={att.id}>
+                              <td>
+                                {att.attendance_sessions?.session_date || "—"}
+                              </td>
+                              <td>
+                                {att.attendance_sessions?.academic_courses
+                                  ?.name || "Clase"}{" "}
+                                ·{" "}
+                                {att.attendance_sessions?.academic_sections
+                                  ?.name || ""}
+                              </td>
+                              <td>
+                                <span className="pill">{att.status}</span>
+                              </td>
+                              <td>
+                                {att.status === "tardanza"
+                                  ? `${att.late_minutes} min`
+                                  : att.justification_reason || "—"}
+                              </td>
+                            </tr>
+                          ))}
+                          {attendanceRecords.length === 0 && (
+                            <tr>
+                              <td colSpan={4} className="empty-cell">
+                                Aún no tienes registros de asistencia.
+                              </td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </section>
+                </div>
+              )}
+            </div>
           )}
-        </section>
-
-        {portalTab === "enroll" && profile.role_code === "student" && (
-          <StudentCourseCatalogTab
-            studentId={profile.id}
-            existingEnrollments={studentBundle?.enrollments || []}
-            onEnrolled={() =>
-              fetchStudentFullProfile(profile.id).then(setStudentBundle)
-            }
-          />
-        )}
-
-        {portalTab === "virtual_academy" && profile.role_code === "student" && (
-          <StudentVirtualAcademyView studentId={profile.id} />
-        )}
-
-        {portalTab === "lms" && profile.role_code === "student" && (
-          <StudentLmsSection studentId={profile.id} />
-        )}
-
-        {portalTab === "exams" && profile.role_code === "student" && (
-          <StudentExamsSection studentId={profile.id} />
-        )}
-
-        {portalTab === "performance" && profile.role_code === "student" && (
-          <StudentPerformanceSection studentId={profile.id} />
-        )}
-
-        {portalTab === "payments" && profile.role_code === "student" && (
-          <StudentPaymentsSection studentId={profile.id} />
-        )}
-
-        {portalTab === "profile" && studentBundle && (
-          <div className="portal-grid">
-            <section className="panel">
-              <h3>Apoderados registrados</h3>
-              <div className="breakdown-list">
-                {studentBundle.guardians.map((g) => (
-                  <div key={g.id} className="breakdown-row">
-                    <div>
-                      <strong>{g.full_name}</strong>
-                      <div className="cell-sub">
-                        {g.relationship} · {g.phone}
-                      </div>
-                    </div>
-                  </div>
-                ))}
-                {studentBundle.guardians.length === 0 && (
-                  <p className="subtitle">Sin apoderados registrados aún.</p>
-                )}
-              </div>
-            </section>
-
-            <section className="panel">
-              <h3>Historial de matrículas</h3>
-              <div className="breakdown-list">
-                {studentBundle.enrollments.map((enr) => (
-                  <div key={enr.id} className="breakdown-row">
-                    <div>
-                      <strong>
-                        {enr.enrollment_code ? `${enr.enrollment_code} · ` : ""}
-                        {enr.program}
-                      </strong>
-                      <div className="cell-sub">
-                        {enr.academic_cycles?.name ||
-                          enr.academic_periods?.code ||
-                          "Sin periodo"}{" "}
-                        · {enr.modality} · {enr.enrollment_status}
-                      </div>
-                    </div>
-                    <span className="pill">{enr.tuition_status}</span>
-                  </div>
-                ))}
-                {studentBundle.enrollments.length === 0 && (
-                  <p className="subtitle">Sin matrículas registradas aún.</p>
-                )}
-              </div>
-            </section>
-
-            <section className="panel portal-span-2">
-              <h3>Historial académico</h3>
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Periodo</th>
-                      <th>Asignatura</th>
-                      <th>Nota</th>
-                      <th>Resultado</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {studentBundle.academicRecords.map((rec) => (
-                      <tr key={rec.id}>
-                        <td>
-                          <code>{rec.period_label}</code>
-                        </td>
-                        <td>{rec.subject_name}</td>
-                        <td>{rec.final_grade ?? "—"}</td>
-                        <td>
-                          <span className="pill">{rec.result_status}</span>
-                        </td>
-                      </tr>
-                    ))}
-                    {studentBundle.academicRecords.length === 0 && (
-                      <tr>
-                        <td colSpan={4} className="empty-cell">
-                          Aún no tienes registros académicos cargados.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-
-            <section className="panel portal-span-2">
-              <h3>Mi registro de asistencia y tardanzas</h3>
-              <div className="table-wrap">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Fecha</th>
-                      <th>Curso / Sección</th>
-                      <th>Estado</th>
-                      <th>Tardanza / Justificación</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {attendanceRecords.map((att) => (
-                      <tr key={att.id}>
-                        <td>{att.attendance_sessions?.session_date || "—"}</td>
-                        <td>
-                          {att.attendance_sessions?.academic_courses?.name ||
-                            "Clase"}{" "}
-                          · {att.attendance_sessions?.academic_sections?.name || ""}
-                        </td>
-                        <td>
-                          <span className="pill">{att.status}</span>
-                        </td>
-                        <td>
-                          {att.status === "tardanza"
-                            ? `${att.late_minutes} min`
-                            : att.justification_reason || "—"}
-                        </td>
-                      </tr>
-                    ))}
-                    {attendanceRecords.length === 0 && (
-                      <tr>
-                        <td colSpan={4} className="empty-cell">
-                          Aún no tienes registros de asistencia.
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );
