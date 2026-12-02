@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="lbg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#110e1f"/>
+      <stop offset="1" stop-color="#2e1065"/>
+    </linearGradient>
+    <radialGradient id="lglow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(400 220) scale(300)">
+      <stop offset="0" stop-color="#8b5cf6" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#8b5cf6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#lbg)"/>
+  <rect width="800" height="450" fill="url(#lglow)"/>
+  <path d="M180 155 C255 125, 345 140, 400 185 L400 355 C345 315, 255 305, 180 330 Z" fill="#1e1b4b" fill-opacity="0.8" stroke="#a78bfa" stroke-width="3"/>
+  <path d="M620 155 C545 125, 455 140, 400 185 L400 355 C455 315, 545 305, 620 330 Z" fill="#312e81" fill-opacity="0.75" stroke="#c4b5fd" stroke-width="3"/>
+  <g stroke="#c4b5fd" stroke-width="2.5" stroke-linecap="round" opacity="0.65">
+    <line x1="225" y1="195" x2="345" y2="205"/>
+    <line x1="225" y1="230" x2="345" y2="240"/>
+    <line x1="225" y1="265" x2="315" y2="273"/>
+    <line x1="455" y1="205" x2="575" y2="195"/>
+    <line x1="455" y1="240" x2="575" y2="230"/>
+    <line x1="455" y1="275" x2="540" y2="267"/>
+  </g>
+  <path d="M295 100 C370 65, 430 65, 505 100" stroke="#fbbf24" stroke-width="3" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="400" cy="88" r="8" fill="#fcd34d"/>
+</svg>

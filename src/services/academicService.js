@@ -184,6 +184,7 @@ export async function saveAcademicCourse(course) {
     weekly_hours: Number(course.weekly_hours),
     credits: Number(course.credits ?? 3),
     description: course.description?.trim() || null,
+    image_url: course.image_url?.trim() || null,
     is_active: Boolean(course.is_active),
   };
 

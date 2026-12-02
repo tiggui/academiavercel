@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="mbg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#090d1c"/>
+      <stop offset="1" stop-color="#172554"/>
+    </linearGradient>
+    <radialGradient id="mglow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(540 160) scale(280)">
+      <stop offset="0" stop-color="#3b82f6" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#3b82f6" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#mbg)"/>
+  <rect width="800" height="450" fill="url(#mglow)"/>
+  <g opacity="0.18" stroke="#93c5fd" stroke-width="1">
+    <path d="M0 75H800M0 150H800M0 225H800M0 300H800M0 375H800"/>
+    <path d="M100 0V450M200 0V450M300 0V450M400 0V450M500 0V450M600 0V450M700 0V450"/>
+  </g>
+  <path d="M90 360 Q280 70 460 270 T730 95" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M90 315 C230 315, 310 130, 440 165 C570 200, 620 350, 740 245" stroke="#60a5fa" stroke-width="2.5" stroke-dasharray="8 8" opacity="0.7"/>
+  <polygon points="540,95 660,185 615,325 465,325 420,185" fill="#1e3a8a" fill-opacity="0.45" stroke="#93c5fd" stroke-width="3"/>
+  <polygon points="540,95 540,225 660,185" fill="#3b82f6" fill-opacity="0.35"/>
+  <polygon points="540,225 615,325 465,325" fill="#60a5fa" fill-opacity="0.22"/>
+  <circle cx="275" cy="182" r="9" fill="#38bdf8"/>
+  <circle cx="460" cy="270" r="9" fill="#93c5fd"/>
+  <circle cx="730" cy="95" r="9" fill="#bae6fd"/>
+  <circle cx="170" cy="120" r="38" stroke="#60a5fa" stroke-width="2" opacity="0.4"/>
+  <line x1="170" y1="70" x2="170" y2="170" stroke="#60a5fa" stroke-width="1.5" opacity="0.45"/>
+  <line x1="120" y1="120" x2="220" y2="120" stroke="#60a5fa" stroke-width="1.5" opacity="0.45"/>
+</svg>

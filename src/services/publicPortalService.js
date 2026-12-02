@@ -1,5 +1,27 @@
 import { isSupabaseConfigured, supabase } from "../lib/supabaseClient";
 
+export const COURSE_IMAGE_PRESETS = [
+  { label: "Matemática / Álgebra", value: "/images/courses/math-course.svg" },
+  { label: "Ciencias / Física / Química", value: "/images/courses/science-course.svg" },
+  { label: "Comunicación / Letras", value: "/images/courses/letters-course.svg" },
+  { label: "Humanidades / Historia", value: "/images/courses/humanities-course.jpg" },
+];
+
+export function getCourseImage(course) {
+  if (course?.image_url) return course.image_url;
+  const label = `${course?.academic_areas?.name || ""} ${course?.category || ""} ${course?.code || ""} ${course?.title || course?.name || ""}`.toLowerCase();
+  if (label.includes("cien") || label.includes("fís") || label.includes("fis") || label.includes("quím") || label.includes("bio")) {
+    return "/images/courses/science-course.svg";
+  }
+  if (label.includes("comun") || label.includes("letra") || label.includes("leng") || label.includes("verbal")) {
+    return "/images/courses/letters-course.svg";
+  }
+  if (label.includes("human") || label.includes("hist") || label.includes("filos")) {
+    return "/images/courses/humanities-course.jpg";
+  }
+  return "/images/courses/math-course.svg";
+}
+
 export async function fetchPublicPortalCatalog() {
   if (!isSupabaseConfigured || !supabase) {
     return {
@@ -10,6 +32,7 @@ export async function fetchPublicPortalCatalog() {
       courses: [],
       cycles: [],
       sections: [],
+      schedules: [],
       campuses: [],
       virtualCourses: [],
       virtualUnits: [],
@@ -22,6 +45,7 @@ export async function fetchPublicPortalCatalog() {
     coursesRes,
     cyclesRes,
     sectionsRes,
+    schedulesRes,
     campusesRes,
     settingsRes,
     virtualCoursesRes,
@@ -36,7 +60,7 @@ export async function fetchPublicPortalCatalog() {
     supabase
       .from("academic_courses")
       .select(
-        "id, area_id, code, name, weekly_hours, credits, description, academic_areas(id, code, name, color_hex)"
+        "id, area_id, code, name, weekly_hours, credits, description, image_url, academic_areas(id, code, name, color_hex)"
       )
       .eq("is_active", true)
       .order("name", { ascending: true }),
@@ -52,6 +76,14 @@ export async function fetchPublicPortalCatalog() {
       )
       .in("status", ["abierta", "en_curso"])
       .order("name", { ascending: true }),
+    supabase
+      .from("class_schedules")
+      .select(
+        "id, section_id, course_id, classroom_id, day_of_week, start_time, end_time, modality, academic_courses(id, code, name), classrooms(id, code, name)"
+      )
+      .eq("is_active", true)
+      .order("day_of_week", { ascending: true })
+      .order("start_time", { ascending: true }),
     supabase
       .from("campuses")
       .select("id, code, name, city, address, phone, email, manager_name")
@@ -100,6 +132,7 @@ export async function fetchPublicPortalCatalog() {
     courses: coursesRes.data || [],
     cycles: cyclesRes.data || [],
     sections: sectionsRes.data || [],
+    schedules: schedulesRes.data || [],
     campuses: campusesRes.data || [],
     virtualCourses: virtualCoursesRes.data || [],
     virtualUnits: virtualUnitsRes.data || [],
@@ -198,4 +231,59 @@ export async function selfEnrollStudent({
   }
 
   return data;
+}
+
+
+/**
+ * Obtiene el horario semanal de los ciclos/secciones donde el estudiante está inscrito.
+ */
+export async function fetchStudentCycleSchedules(enrollments = []) {
+  if (!isSupabaseConfigured || !supabase) return [];
+
+  const activeEnrollments = (enrollments || []).filter(
+    (e) => e.enrollment_status !== "retirado"
+  );
+  if (activeEnrollments.length === 0) return [];
+
+  const sectionIds = [
+    ...new Set(activeEnrollments.map((e) => e.section_id).filter(Boolean)),
+  ];
+  const cycleIdsWithoutSection = [
+    ...new Set(
+      activeEnrollments
+        .filter((e) => !e.section_id && e.cycle_id)
+        .map((e) => e.cycle_id)
+    ),
+  ];
+
+  let targetSectionIds = [...sectionIds];
+  if (cycleIdsWithoutSection.length > 0) {
+    const { data: cycleSections } = await supabase
+      .from("academic_sections")
+      .select("id")
+      .in("cycle_id", cycleIdsWithoutSection);
+    for (const row of cycleSections || []) {
+      if (!targetSectionIds.includes(row.id)) {
+        targetSectionIds.push(row.id);
+      }
+    }
+  }
+
+  if (targetSectionIds.length === 0) return [];
+
+  const { data, error } = await supabase
+    .from("class_schedules")
+    .select(
+      "id, section_id, course_id, teacher_id, classroom_id, day_of_week, start_time, end_time, modality, meeting_link, notes, academic_courses(id, code, name), academic_sections(id, code, name, shift, cycle_id, academic_cycles(id, code, name)), classrooms(id, code, name)"
+    )
+    .in("section_id", targetSectionIds)
+    .eq("is_active", true)
+    .order("day_of_week", { ascending: true })
+    .order("start_time", { ascending: true });
+
+  if (error) {
+    throw new Error(error.message);
+  }
+
+  return data || [];
 }

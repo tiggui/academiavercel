@@ -6,6 +6,7 @@ import {
   resendConfirmationEmail,
   validateStudentRegistration,
 } from "../services/studentAuth";
+import CycleScheduleBoard from "./schedules/CycleScheduleBoard";
 
 const INITIAL_FORM = {
   fullName: "",
@@ -24,6 +25,7 @@ const INITIAL_FORM = {
 export default function StudentRegistrationForm({
   courses = [],
   sections = [],
+  schedules = [],
   virtualCourses = [],
   preselection = null,
 }) {
@@ -350,6 +352,21 @@ export default function StudentRegistrationForm({
             </select>
           </div>
         </div>
+
+        {form.sectionId && (
+          <div className="panel schedule-preview-box">
+            <strong style={{ display: "block", marginBottom: "0.45rem" }}>
+              Horario del ciclo / sección seleccionada
+            </strong>
+            <CycleScheduleBoard
+              compact
+              schedules={schedules.filter(
+                (item) => item.section_id === form.sectionId
+              )}
+              emptyMessage="Esta sección aún no tiene bloques horarios publicados."
+            />
+          </div>
+        )}
 
         {virtualCourses.length > 0 && (
           <div className="field">

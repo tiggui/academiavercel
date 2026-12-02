@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { COURSE_IMAGE_PRESETS } from "../../services/publicPortalService";
 import {
   deleteAcademicArea,
   deleteAcademicCourse,
@@ -23,6 +24,7 @@ const EMPTY_COURSE = {
   weekly_hours: 4,
   credits: 3,
   description: "",
+  image_url: "/images/courses/math-course.svg",
   is_active: true,
 };
 
@@ -391,6 +393,38 @@ export default function AreasCoursesTab({ areas, courses, onReload }) {
                 />
               </div>
               <div className="field">
+                <label>Imagen de portada (URL o predefinida)</label>
+                <div className="field-row">
+                  <select
+                    value={courseModal.image_url || ""}
+                    onChange={(e) =>
+                      setCourseModal((p) => ({
+                        ...p,
+                        image_url: e.target.value,
+                      }))
+                    }
+                  >
+                    <option value="">Automática según área</option>
+                    {COURSE_IMAGE_PRESETS.map((p) => (
+                      <option key={p.value} value={p.value}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="/images/courses/math-course.svg o https://..."
+                    value={courseModal.image_url || ""}
+                    onChange={(e) =>
+                      setCourseModal((p) => ({
+                        ...p,
+                        image_url: e.target.value,
+                      }))
+                    }
+                  />
+                </div>
+              </div>
+              <div className="field">
                 <label>Descripción</label>
                 <textarea
                   rows={2}
@@ -494,6 +528,38 @@ export default function AreasCoursesTab({ areas, courses, onReload }) {
                     value={courseModal.credits}
                     onChange={(e) =>
                       setCourseModal((p) => ({ ...p, credits: e.target.value }))
+                    }
+                  />
+                </div>
+              </div>
+              <div className="field">
+                <label>Imagen de portada (URL o predefinida)</label>
+                <div className="field-row">
+                  <select
+                    value={courseModal.image_url || ""}
+                    onChange={(e) =>
+                      setCourseModal((p) => ({
+                        ...p,
+                        image_url: e.target.value,
+                      }))
+                    }
+                  >
+                    <option value="">Automática según área</option>
+                    {COURSE_IMAGE_PRESETS.map((p) => (
+                      <option key={p.value} value={p.value}>
+                        {p.label}
+                      </option>
+                    ))}
+                  </select>
+                  <input
+                    type="text"
+                    placeholder="/images/courses/math-course.svg o https://..."
+                    value={courseModal.image_url || ""}
+                    onChange={(e) =>
+                      setCourseModal((p) => ({
+                        ...p,
+                        image_url: e.target.value,
+                      }))
                     }
                   />
                 </div>

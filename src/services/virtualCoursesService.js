@@ -207,6 +207,7 @@ export async function saveVirtualCourse(courseId, payload, createdBy) {
     short_description: payload.shortDescription?.trim() || "",
     syllabus_summary: payload.syllabusSummary?.trim() || "",
     cover_color: payload.coverColor || "#2563eb",
+    image_url: payload.imageUrl?.trim() || null,
     teacher_id: payload.teacherId || null,
     price: payload.isFree ? 0 : numericPrice,
     currency: payload.currency || "PEN",
