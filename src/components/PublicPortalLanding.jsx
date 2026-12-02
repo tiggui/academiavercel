@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   fetchPublicPortalCatalog,
   getCourseImage,
-  verifyPublicCertificate,
 } from "../services/publicPortalService";
 import { getVideoEmbedUrl } from "../services/virtualCoursesService";
 import CycleScheduleBoard from "./schedules/CycleScheduleBoard";
@@ -40,13 +39,6 @@ export default function PublicPortalLanding() {
   const [courseSearch, setCourseSearch] = useState("");
   const [shiftFilter, setShiftFilter] = useState("all");
   const [modalityFilter, setModalityFilter] = useState("all");
-
-  // Verificación de certificados
-  const [certQuery, setCertQuery] = useState("");
-  const [certResult, setCertResult] = useState(null);
-  const [certError, setCertError] = useState("");
-  const [certSearched, setCertSearched] = useState(false);
-  const [verifyingCert, setVerifyingCert] = useState(false);
 
   // Registro / Login al principio del portal
   const [authTab, setAuthTab] = useState("register");
@@ -107,23 +99,6 @@ export default function PublicPortalLanding() {
     authSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   }
 
-  async function handleVerifyCertificate(event) {
-    event.preventDefault();
-    setCertError("");
-    setCertResult(null);
-    setCertSearched(false);
-    setVerifyingCert(true);
-    try {
-      const found = await verifyPublicCertificate(certQuery);
-      setCertResult(found);
-      setCertSearched(true);
-    } catch (err) {
-      setCertError(err.message);
-    } finally {
-      setVerifyingCert(false);
-    }
-  }
-
   return (
     <div className="lp-page">
       <header className="lp-nav">
@@ -142,7 +117,6 @@ export default function PublicPortalLanding() {
             <a href="#cursos-virtuales">Cursos virtuales</a>
             <a href="#cursos">Cursos</a>
             <a href="#secciones">Ciclos y horarios</a>
-            <a href="#verificar-certificado">Certificados</a>
             <a href="#sedes">Sedes</a>
           </nav>
 
@@ -182,12 +156,6 @@ export default function PublicPortalLanding() {
           </a>
           <a href="#secciones" onClick={() => setMobileMenuOpen(false)}>
             Ciclos y horarios
-          </a>
-          <a
-            href="#verificar-certificado"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            Verificar certificado
           </a>
           <a href="#sedes" onClick={() => setMobileMenuOpen(false)}>
             Sedes
@@ -707,73 +675,6 @@ export default function PublicPortalLanding() {
           )}
         </section>
 
-        <section id="verificar-certificado">
-          <div className="lp-cert-panel">
-            <div className="lp-section-head" style={{ marginBottom: "0.9rem" }}>
-              <div>
-                <span className="eyebrow">Transparencia académica</span>
-                <h2>Verificador público de certificados</h2>
-                <p className="subtitle">
-                  Valida la autenticidad de un certificado emitido ingresando su
-                  código (`CERT-...`) o hash de verificación.
-                </p>
-              </div>
-            </div>
-
-            <form
-              onSubmit={handleVerifyCertificate}
-              className="verify-cert-form"
-            >
-              <input
-                type="text"
-                placeholder="Ej. CERT-2026-0001 o hash de verificación"
-                value={certQuery}
-                onChange={(e) => setCertQuery(e.target.value)}
-              />
-              <button
-                type="submit"
-                className="btn-primary btn-compact"
-                disabled={verifyingCert}
-              >
-                {verifyingCert ? "Verificando..." : "Verificar código"}
-              </button>
-            </form>
-
-            {certError && (
-              <div className="alert alert-error" style={{ marginTop: "0.9rem" }}>
-                {certError}
-              </div>
-            )}
-
-            {certSearched && !certResult && !certError && (
-              <div
-                className="alert alert-warning"
-                style={{ marginTop: "0.9rem" }}
-              >
-                No se encontró ningún certificado emitido con ese código o hash.
-              </div>
-            )}
-
-            {certResult && (
-              <div
-                className="alert alert-success"
-                style={{ marginTop: "0.9rem" }}
-              >
-                <strong>Certificado válido ({certResult.certificate_code})</strong>
-                <div>
-                  Estudiante: <strong>{certResult.student_name_snapshot}</strong>{" "}
-                  · Curso: <strong>{certResult.course_title_snapshot}</strong>
-                </div>
-                <div>
-                  Nota final: {Number(certResult.final_score).toFixed(2)} / 20 ·
-                  Avance: {certResult.completion_pct}% ·{" "}
-                  {certResult.hours_certified} h certificadas
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
-
         <section id="sedes">
           <div className="lp-section-head">
             <div>
@@ -814,7 +715,7 @@ export default function PublicPortalLanding() {
             <a href="#cursos-virtuales">Cursos virtuales</a>
             <a href="#secciones">Ciclos y horarios</a>
             <a href="#cursos">Asignaturas</a>
-            <a href="#verificar-certificado">Verificar certificado</a>
+            <a href="#sedes">Sedes</a>
           </div>
         </div>
       </footer>

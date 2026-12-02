@@ -255,6 +255,24 @@ export default function StudentPortal({ context, onProfileUpdated }) {
     return { total, present, late, absent, justified, pct };
   }, [attendanceRecords]);
 
+  const enrichedCycleSchedules = useMemo(() => {
+    return cycleSchedules.map((slot) => {
+      if (slot.modality !== "virtual" || slot.meeting_link) {
+        return slot;
+      }
+      const matchingSession = virtualSessions.find(
+        (ses) =>
+          ["programada", "en_vivo"].includes(ses.status) &&
+          ses.meeting_url &&
+          ses.section_id === slot.section_id &&
+          (!ses.course_id || ses.course_id === slot.course_id)
+      );
+      return matchingSession
+        ? { ...slot, fallback_meeting_url: matchingSession.meeting_url }
+        : slot;
+    });
+  }, [cycleSchedules, virtualSessions]);
+
   const navBadges = useMemo(() => {
     const unlockedVirtual = (virtualBundle.enrollments || []).filter(
       (e) => e.access_granted
@@ -426,7 +444,8 @@ export default function StudentPortal({ context, onProfileUpdated }) {
                 )}
 
                 <CycleScheduleBoard
-                  schedules={cycleSchedules}
+                  schedules={enrichedCycleSchedules}
+                  showMeetingLinks
                   emptyMessage="Todavía no tienes bloques horarios asociados a tus matrículas actuales. Puedes inscribirte en una sección abierta en 'Inscribirme en cursos'."
                 />
               </section>
